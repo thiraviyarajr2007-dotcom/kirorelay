@@ -1,0 +1,354 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>First-Run Onboarding — KiroRelay</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#5A5CE3',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFF1FF',
+        'on-primary-soft': '#1303A7',
+        'secondary': '#2D3137',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#C2773B',
+        'on-tertiary': '#222222',
+        'background': '#FAFBFD',
+        'on-background': '#1E2229',
+        'surface': '#FFFFFF',
+        'on-surface': '#1E2229',
+        'surface-2': '#F4F5F8',
+        'on-surface-2': '#1E2229',
+        'ink': '#1E2229',
+        'ink-2': '#62666D',
+        'line': '#DEE1E6',
+        'inverse': '#22262D',
+        'on-inverse': '#FFFFFF',
+        'success': '#217B44',
+        'on-success': '#FFFFFF',
+        'success-soft': '#ECF7F0',
+        'on-success-soft': '#14532D',
+        'warning': '#AB6C00',
+        'on-warning': '#0D0D0D',
+        'warning-soft': '#FEF6E6',
+        'on-warning-soft': '#714500',
+        'danger': '#BE423F',
+        'on-danger': '#FFFFFF',
+        'danger-soft': '#FDF0F0',
+        'on-danger-soft': '#7F1D1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Sidebar Nav -->
+    <aside aria-label="Primary navigation" class="w-16 shrink-0 min-h-[1024px] bg-surface-2 border-r border-line flex flex-col items-center py-4 gap-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <a href="../project-pulse/ProjectPulse.html" aria-label="KiroRelay Home" class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+        </svg>
+      </a>
+
+      <nav class="flex flex-col items-center gap-2 w-full px-2" aria-label="Operations">
+        <a href="../project-pulse/ProjectPulse.html" title="Project Pulse" aria-current="page" class="w-10 h-10 rounded bg-primary-soft text-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sensors</span>
+        </a>
+        <a href="../incident-recovery/IncidentRecovery.html" title="Incident Recovery (1 active)" class="relative w-10 h-10 rounded text-ink-2 hover:text-ink hover:bg-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">troubleshoot</span>
+          <span class="absolute top-1 right-1 px-1 min-w-[16px] h-4 rounded-full bg-danger text-on-danger font-mono text-[10px] leading-4 text-center tabular-nums">1</span>
+        </a>
+        <a href="../github-hub/GitHubHub.html" title="GitHub Hub" class="w-10 h-10 rounded text-ink-2 hover:text-ink hover:bg-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">code</span>
+        </a>
+        <a href="../deployment-center/DeploymentCenter.html" title="Deployments (VER-7741)" class="w-10 h-10 rounded text-ink-2 hover:text-ink hover:bg-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">rocket_launch</span>
+        </a>
+      </nav>
+
+      <div class="w-8 h-px bg-line"></div>
+
+      <nav class="flex flex-col items-center gap-2 w-full px-2" aria-label="Observability">
+        <a href="../activity-timeline/ActivityTimeline.html" title="Activity Timeline" class="w-10 h-10 rounded text-ink-2 hover:text-ink hover:bg-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">timeline</span>
+        </a>
+        <a href="../mcp-connections/McpConnections.html" title="MCP Connections (4)" class="relative w-10 h-10 rounded text-ink-2 hover:text-ink hover:bg-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+          <span class="absolute top-1 right-1 px-1 min-w-[16px] h-4 rounded-full bg-surface border border-line text-ink font-mono text-[10px] leading-4 text-center tabular-nums">4</span>
+        </a>
+      </nav>
+
+      <div class="mt-auto flex flex-col items-center gap-2 w-full px-2">
+        <a href="../settings/Settings.html" title="Settings" class="w-10 h-10 rounded text-ink-2 hover:text-ink hover:bg-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- App Bar -->
+      <header class="h-14 bg-surface border-b border-line px-6 flex items-center justify-between gap-4 sticky top-0 z-20">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="font-headline text-headline-sm text-ink shrink-0" data-design-text-token="headline-sm">KiroRelay</span>
+          <span class="text-line">/</span>
+          <h1 class="font-title text-title-md text-ink shrink-0" data-design-text-token="title-md">Project Pulse</h1>
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-mono text-mono-sm" data-design-text-token="mono-sm">
+            Demo Mode · acme-cloud/billing-edge
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Refresh telemetry" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface text-ink-2 border border-line hover:text-ink hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">refresh</span>
+          </button>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Contextual help" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface text-ink-2 border border-line hover:text-ink hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-6 max-w-[1360px] w-full mx-auto flex flex-col gap-6">
+
+        <!-- Concise 4-Step Onboarding Card -->
+        <section class="bg-surface border border-primary/40 rounded-md p-6 flex flex-col gap-5">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-headline text-headline-lg text-ink" data-design-text-token="headline-lg">From code to production. Without leaving Kiro.</h2>
+              <p class="font-body text-body-md text-ink-2 mt-1" data-design-text-token="body-md">
+                Explore the simulated incident recovery workflow immediately—provider credentials are optional for the public demonstration.
+              </p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="px-4 py-2 rounded bg-surface text-ink border border-line hover:bg-surface-2 font-label text-label-lg transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Dismiss</span>
+              </button>
+              <a href="../incident-recovery/IncidentRecovery.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="px-4 py-2 rounded bg-primary text-on-primary border border-primary hover:opacity-90 font-label text-label-lg transition-opacity duration-state-change">
+                <span data-design-text-token="label-lg">Explore Demo</span>
+              </a>
+            </div>
+          </div>
+
+          <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-line">
+            <li class="bg-surface-2 border border-line rounded p-4 flex flex-col gap-1.5">
+              <span class="font-mono text-mono-sm text-primary font-medium tabular-nums" data-design-text-token="mono-sm">1. Detect your workspace</span>
+              <p class="font-body text-body-sm text-ink-2" data-design-text-token="body-sm">Inspect local Git branch, uncommitted changes, and active repository context.</p>
+            </li>
+            <li class="bg-surface-2 border border-line rounded p-4 flex flex-col gap-1.5">
+              <span class="font-mono text-mono-sm text-primary font-medium tabular-nums" data-design-text-token="mono-sm">2. Connect your providers</span>
+              <p class="font-body text-body-sm text-ink-2" data-design-text-token="body-sm">Bridge GitHub, Vercel, and KiroRelay MCP using native IDE SecretStorage.</p>
+            </li>
+            <li class="bg-surface-2 border border-line rounded p-4 flex flex-col gap-1.5">
+              <span class="font-mono text-mono-sm text-primary font-medium tabular-nums" data-design-text-token="mono-sm">3. Investigate with Kiro</span>
+              <p class="font-body text-body-sm text-ink-2" data-design-text-token="body-sm">Correlate failed Vercel build logs with commits and review proposed fixes.</p>
+            </li>
+            <li class="bg-surface-2 border border-line rounded p-4 flex flex-col gap-1.5">
+              <span class="font-mono text-mono-sm text-primary font-medium tabular-nums" data-design-text-token="mono-sm">4. Recover and verify</span>
+              <p class="font-body text-body-sm text-ink-2" data-design-text-token="body-sm">Run authorized tests and verify live production promotion health.</p>
+            </li>
+          </ol>
+        </section>
+
+        <!-- Critical Banner -->
+        <!-- COMPONENT: banner-with-action -->
+        <div role="region" aria-label="Critical production halt banner" data-component-id="banner-with-action" data-component-type="banner" data-component-variant="with-action" class="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-md bg-danger-soft border border-danger text-on-danger-soft">
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="material-symbols-outlined text-[20px] text-danger shrink-0 mt-0.5" aria-hidden="true">warning</span>
+            <div class="min-w-0">
+              <h2 class="font-title text-title-md text-on-danger-soft font-semibold" data-design-text-token="title-md">Critical Production Halt</h2>
+              <p class="font-body text-body-sm text-on-danger-soft mt-0.5" data-design-text-token="body-sm">
+                Failed deployment <span class="font-mono">dpl_01J_PROD_FAIL</span> due to missing <span class="font-mono">STRIPE_WEBHOOK_TOLERANCE_SEC</span> configuration value.
+              </p>
+            </div>
+          </div>
+          <a href="../incident-recovery/IncidentRecovery.html" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-danger text-on-danger hover:opacity-90 font-label text-label-md shrink-0 transition-opacity duration-state-change" data-design-text-token="label-md">
+            Inspect Incident
+          </a>
+        </div>
+
+        <!-- Stat Tiles (4 tiles) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-surface border border-line rounded-md p-4 flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">Build Status</span>
+            <div class="flex items-baseline gap-2">
+              <span class="font-headline text-headline-lg text-ink tabular-nums" data-design-text-token="headline-lg">94.2%</span>
+              <span class="font-mono text-mono-sm text-danger tabular-nums" data-design-text-token="mono-sm">-2.1%</span>
+            </div>
+            <p class="font-mono text-mono-sm text-ink-2 tabular-nums" data-design-text-token="mono-sm">vs last build · 100% target</p>
+          </div>
+
+          <div class="bg-surface border border-line rounded-md p-4 flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">Active MCP Servers</span>
+            <div class="flex items-baseline gap-2">
+              <span class="font-headline text-headline-lg text-ink tabular-nums" data-design-text-token="headline-lg">4/4</span>
+              <span class="font-mono text-mono-sm text-success tabular-nums" data-design-text-token="mono-sm">0 change</span>
+            </div>
+            <p class="font-mono text-mono-sm text-ink-2 tabular-nums" data-design-text-token="mono-sm">active MCPs · 4 required</p>
+          </div>
+
+          <div class="bg-surface border border-line rounded-md p-4 flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">Deployment Latency</span>
+            <div class="flex items-baseline gap-2">
+              <span class="font-headline text-headline-lg text-ink tabular-nums" data-design-text-token="headline-lg">1,140ms</span>
+              <span class="font-mono text-mono-sm text-on-warning-soft bg-warning-soft px-1.5 rounded tabular-nums" data-design-text-token="mono-sm">+45ms</span>
+            </div>
+            <p class="font-mono text-mono-sm text-ink-2 tabular-nums" data-design-text-token="mono-sm">latency avg · &lt;1200ms</p>
+          </div>
+
+          <div class="bg-surface border border-line rounded-md p-4 flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">Error Rate</span>
+            <div class="flex items-baseline gap-2">
+              <span class="font-headline text-headline-lg text-danger tabular-nums" data-design-text-token="headline-lg">2.4%</span>
+              <span class="font-mono text-mono-sm text-danger tabular-nums" data-design-text-token="mono-sm">+12.4%</span>
+            </div>
+            <p class="font-mono text-mono-sm text-ink-2 tabular-nums" data-design-text-token="mono-sm">vs baseline · &lt;0.1%</p>
+          </div>
+        </section>
+
+        <!-- Recent Events Card -->
+        <article class="bg-surface border border-line rounded-md p-6 flex flex-col gap-4">
+          <header class="flex items-center justify-between gap-4 border-b border-line pb-3">
+            <div>
+              <h2 class="font-headline text-headline-sm text-ink" data-design-text-token="headline-sm">Recent Events (Demo Fixtures)</h2>
+              <p class="font-body text-body-sm text-ink-2" data-design-text-token="body-sm">acme-cloud/billing-edge · Last 24 hours</p>
+            </div>
+            <a href="../activity-timeline/ActivityTimeline.html" class="font-label text-label-md text-primary hover:underline inline-flex items-center gap-1" data-design-text-token="label-md">
+              View all
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+            </a>
+          </header>
+
+          <ul class="divide-y divide-line">
+            <li class="py-3 flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="material-symbols-outlined text-[18px] text-danger shrink-0" aria-hidden="true">error</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-mono-sm text-ink font-medium" data-design-text-token="mono-sm">commit a91f4c2</span>
+                    <span class="px-2 py-0.5 rounded-full bg-danger-soft text-on-danger-soft font-label text-label-sm" data-design-text-token="label-sm">Failed</span>
+                  </div>
+                  <p class="font-body text-body-sm text-ink-2 truncate" data-design-text-token="body-sm">Missing STRIPE_WEBHOOK_TOLERANCE_SEC · acme-cloud/billing-edge · main</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-danger-soft text-on-danger-soft font-label text-label-sm shrink-0" data-design-text-token="label-sm">Failed</span>
+            </li>
+
+            <li class="py-3 flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="material-symbols-outlined text-[18px] text-success shrink-0" aria-hidden="true">check_circle</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-mono-sm text-ink font-medium" data-design-text-token="mono-sm">commit 8b43e11</span>
+                    <span class="px-2 py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm" data-design-text-token="label-sm">Recovered</span>
+                  </div>
+                  <p class="font-body text-body-sm text-ink-2 truncate" data-design-text-token="body-sm">Config validated with default fallback · acme-cloud/billing-edge · main</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm shrink-0" data-design-text-token="label-sm">Success</span>
+            </li>
+
+            <li class="py-3 flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="material-symbols-outlined text-[18px] text-primary shrink-0" aria-hidden="true">rocket_launch</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-mono-sm text-ink font-medium" data-design-text-token="mono-sm">deployment dpl_01J_PROD_RECOVERED</span>
+                    <span class="px-2 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm" data-design-text-token="label-sm">Synced</span>
+                  </div>
+                  <p class="font-body text-body-sm text-ink-2 truncate" data-design-text-token="body-sm">Vercel environment synchronized · vercel · prod-us-east</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm shrink-0" data-design-text-token="label-sm">Active</span>
+            </li>
+
+            <li class="py-3 flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="material-symbols-outlined text-[18px] text-success shrink-0" aria-hidden="true">hub</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="font-body text-body-sm text-ink font-medium" data-design-text-token="body-sm">Kiro Agent MCP handoff</span>
+                    <span class="px-2 py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm" data-design-text-token="label-sm">Connected</span>
+                  </div>
+                  <p class="font-body text-body-sm text-ink-2 truncate" data-design-text-token="body-sm">MCP tunnel established successfully · kiro-agent · local-mcp</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-success-soft text-on-success-soft font-label text-label-sm shrink-0" data-design-text-token="label-sm">Online</span>
+            </li>
+          </ul>
+        </article>
+
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

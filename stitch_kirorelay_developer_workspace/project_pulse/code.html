@@ -1,0 +1,350 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Pulse — KiroRelay</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#5A5CE3',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFF1FF',
+        'on-primary-soft': '#1303A7',
+        'secondary': '#2D3137',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#C2773B',
+        'on-tertiary': '#222222',
+        'background': '#FAFBFD',
+        'on-background': '#1E2229',
+        'surface': '#FFFFFF',
+        'on-surface': '#1E2229',
+        'surface-2': '#F4F5F8',
+        'on-surface-2': '#1E2229',
+        'ink': '#1E2229',
+        'ink-2': '#62666D',
+        'line': '#DEE1E6',
+        'inverse': '#22262D',
+        'on-inverse': '#FFFFFF',
+        'success': '#217B44',
+        'on-success': '#FFFFFF',
+        'success-soft': '#ECF7F0',
+        'on-success-soft': '#14532D',
+        'warning': '#AB6C00',
+        'on-warning': '#0D0D0D',
+        'warning-soft': '#FEF6E6',
+        'on-warning-soft': '#714500',
+        'danger': '#BE423F',
+        'on-danger': '#FFFFFF',
+        'danger-soft': '#FDF0F0',
+        'on-danger-soft': '#7F1D1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex bg-background text-on-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Sidebar Nav -->
+    <aside aria-label="Primary navigation" class="w-16 shrink-0 min-h-[1024px] bg-surface-2 border-r border-line flex flex-col items-center py-4 gap-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <a href="../project-pulse/ProjectPulse.html" aria-label="KiroRelay Home" class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+        </svg>
+      </a>
+
+      <nav class="flex flex-col items-center gap-2 w-full px-2" aria-label="Operations">
+        <span class="sr-only">Operations</span>
+        <a href="../project-pulse/ProjectPulse.html" title="Project Pulse" aria-current="page" class="relative w-10 h-10 rounded bg-primary-soft text-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sensors</span>
+        </a>
+        <a href="../incident-recovery/IncidentRecovery.html" title="Incident Recovery (1 active)" class="relative w-10 h-10 rounded text-ink-2 hover:text-ink hover:bg-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">troubleshoot</span>
+          <span class="absolute top-1 right-1 px-1 min-w-[16px] h-4 rounded-full bg-danger text-on-danger font-mono text-[10px] leading-4 text-center tabular-nums">1</span>
+        </a>
+        <a href="../github-hub/GitHubHub.html" title="GitHub Hub" class="w-10 h-10 rounded text-ink-2 hover:text-ink hover:bg-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">code</span>
+        </a>
+        <a href="../deployment-center/DeploymentCenter.html" title="Deployments (VER-7741)" class="w-10 h-10 rounded text-ink-2 hover:text-ink hover:bg-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">rocket_launch</span>
+        </a>
+      </nav>
+
+      <div class="w-8 h-px bg-line"></div>
+
+      <nav class="flex flex-col items-center gap-2 w-full px-2" aria-label="Observability">
+        <span class="sr-only">Observability</span>
+        <a href="../activity-timeline/ActivityTimeline.html" title="Activity Timeline" class="w-10 h-10 rounded text-ink-2 hover:text-ink hover:bg-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">timeline</span>
+        </a>
+        <a href="../mcp-connections/McpConnections.html" title="MCP Connections (4)" class="relative w-10 h-10 rounded text-ink-2 hover:text-ink hover:bg-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+          <span class="absolute top-1 right-1 px-1 min-w-[16px] h-4 rounded-full bg-surface border border-line text-ink font-mono text-[10px] leading-4 text-center tabular-nums">4</span>
+        </a>
+      </nav>
+
+      <div class="mt-auto flex flex-col items-center gap-2 w-full px-2">
+        <a href="../settings/Settings.html" title="Settings" class="w-10 h-10 rounded text-ink-2 hover:text-ink hover:bg-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- App Bar -->
+      <header class="h-14 bg-surface border-b border-line px-6 flex items-center justify-between gap-4 sticky top-0 z-20">
+        <div class="flex items-center gap-4 min-w-0">
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-headline text-headline-sm text-ink" data-design-text-token="headline-sm">KiroRelay</span>
+            <span class="text-line">/</span>
+            <h1 class="font-title text-title-md text-ink" data-design-text-token="title-md">Project Pulse</h1>
+          </div>
+          <nav aria-label="Section links" class="hidden xl:flex items-center gap-4 ml-2 border-l border-line pl-4">
+            <a href="../project-pulse/ProjectPulse.html" aria-current="page" class="font-label text-label-md text-primary" data-design-text-token="label-md">Project Pulse</a>
+            <a href="../incident-recovery/IncidentRecovery.html" class="font-label text-label-md text-ink-2 hover:text-ink" data-design-text-token="label-md">Incident Recovery</a>
+            <a href="../github-hub/GitHubHub.html" class="font-label text-label-md text-ink-2 hover:text-ink" data-design-text-token="label-md">GitHub Hub</a>
+            <a href="../deployment-center/DeploymentCenter.html" class="font-label text-label-md text-ink-2 hover:text-ink" data-design-text-token="label-md">Deployments</a>
+            <a href="../activity-timeline/ActivityTimeline.html" class="font-label text-label-md text-ink-2 hover:text-ink" data-design-text-token="label-md">Activity Timeline</a>
+            <a href="../mcp-connections/McpConnections.html" class="font-label text-label-md text-ink-2 hover:text-ink" data-design-text-token="label-md">MCP Connections</a>
+            <a href="../settings/Settings.html" class="font-label text-label-md text-ink-2 hover:text-ink" data-design-text-token="label-md">Settings</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-soft text-on-success-soft font-mono text-mono-sm" data-design-text-token="mono-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+            Live · Kiro IDE
+          </span>
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Refresh state" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface text-ink-2 border border-line hover:text-ink hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">refresh</span>
+          </button>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Help and docs" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface text-ink-2 border border-line hover:text-ink hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-6 max-w-[1360px] w-full mx-auto flex flex-col gap-6">
+
+        <!-- Critical Banner -->
+        <!-- COMPONENT: banner-with-action -->
+        <div role="region" aria-label="Critical deployment failure banner" data-component-id="banner-with-action" data-component-type="banner" data-component-variant="with-action" class="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-md bg-danger-soft border border-danger text-on-danger-soft">
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="material-symbols-outlined text-[20px] text-danger shrink-0 mt-0.5" aria-hidden="true">warning</span>
+            <div class="min-w-0">
+              <h2 class="font-title text-title-md text-on-danger-soft font-semibold" data-design-text-token="title-md">Critical Deployment Failure Detected</h2>
+              <p class="font-body text-body-sm text-on-danger-soft mt-0.5" data-design-text-token="body-sm">
+                Vercel deployment <span class="font-mono">kr-prod-9402</span> failed on build step due to missing environment secret <span class="font-mono">VITE_SUPABASE_SERVICE_KEY</span>.
+              </p>
+            </div>
+          </div>
+          <a href="../incident-recovery/IncidentRecovery.html" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-danger text-on-danger hover:opacity-90 font-label text-label-md shrink-0 transition-opacity duration-state-change" data-design-text-token="label-md">
+            Investigate Incident
+          </a>
+        </div>
+
+        <!-- Operational Health Status Card -->
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface text-on-surface border border-line rounded-md p-6 flex flex-col gap-6">
+          <header class="flex items-start justify-between gap-4 border-b border-line pb-4">
+            <div>
+              <h2 class="font-headline text-headline-md text-ink" data-design-text-token="headline-md">Operational Health Status</h2>
+              <p class="font-body text-body-sm text-ink-2 mt-0.5" data-design-text-token="body-sm">What requires my attention right now across local Git, GitHub, and Vercel</p>
+            </div>
+            <a href="../deployment-center/DeploymentCenter.html" class="font-label text-label-md text-primary hover:underline shrink-0" data-design-text-token="label-md">View diagnostics</a>
+          </header>
+
+          <!-- Property List: Workspace Context -->
+          <section class="flex flex-col gap-3">
+            <h3 class="font-headline text-headline-sm text-ink" data-design-text-token="headline-sm">Workspace Context</h3>
+            <dl class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 bg-surface-2 border border-line rounded p-4">
+              <div class="flex flex-col gap-1">
+                <dt class="font-label text-label-sm text-ink-2" data-design-text-token="label-sm">Current repository</dt>
+                <dd class="font-mono text-mono-sm text-ink" data-design-text-token="mono-sm">kiro-org/kirorelay-core</dd>
+              </div>
+              <div class="flex flex-col gap-1">
+                <dt class="font-label text-label-sm text-ink-2" data-design-text-token="label-sm">Current Git branch</dt>
+                <dd class="font-mono text-mono-sm text-ink" data-design-text-token="mono-sm">main</dd>
+              </div>
+              <div class="flex flex-col gap-1">
+                <dt class="font-label text-label-sm text-ink-2" data-design-text-token="label-sm">Last refresh timestamp</dt>
+                <dd class="font-mono text-mono-sm text-ink tabular-nums" data-design-text-token="mono-sm">Dec 5, 2026, 14:32 UTC</dd>
+              </div>
+              <div class="flex flex-col gap-1">
+                <dt class="font-label text-label-sm text-ink-2" data-design-text-token="label-sm">Demo or Live provenance</dt>
+                <dd class="font-body text-body-sm text-success font-medium" data-design-text-token="body-sm">Live (Connected to Kiro IDE)</dd>
+              </div>
+              <div class="flex flex-col gap-1">
+                <dt class="font-label text-label-sm text-ink-2" data-design-text-token="label-sm">Active incident records</dt>
+                <dd class="font-body text-body-sm text-danger font-medium" data-design-text-token="body-sm">1 critical incident requiring recovery</dd>
+              </div>
+            </dl>
+          </section>
+
+          <!-- Stat Tiles (4 tiles) -->
+          <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-surface-2 border border-line rounded p-4 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">Local Tree Status</span>
+                <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span>
+              </div>
+              <div class="font-headline text-headline-lg text-ink" data-design-text-token="headline-lg">Clean</div>
+              <p class="font-mono text-mono-sm text-ink-2 tabular-nums" data-design-text-token="mono-sm">0 staged · working directory · 0 uncommitted</p>
+            </div>
+
+            <div class="bg-surface-2 border border-line rounded p-4 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-label text-label-md text-ink-2" data-design-text-token="label-md">GitHub Connection</span>
+                <span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span>
+              </div>
+              <div class="font-headline text-headline-lg text-ink" data-design-text-token="headline-lg">Connected</div>
+              <p class="font-mono text-mono-sm text-ink-2" data-design-text-token="mono-sm">webhook active · api.github.com · Rate limit OK</p>
+            </div>
+
+            <div class="bg-warning-soft border border-warning rounded p-4 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-label text-label-md text-on-warning-soft" data-design-text-token="label-md">Vercel Connection</span>
+                <span class="material-symbols-outlined text-[18px] text-on-warning-soft" aria-hidden="true">warning</span>
+              </div>
+              <div class="font-headline text-headline-lg text-on-warning-soft" data-design-text-token="headline-lg">Degraded</div>
+              <p class="font-mono text-mono-sm text-on-warning-soft tabular-nums" data-design-text-token="mono-sm">1 error · vercel.com/kiro · Sync active</p>
+            </div>
+
+            <div class="bg-danger-soft border border-danger rounded p-4 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-label text-label-md text-on-danger-soft" data-design-text-token="label-md">Latest CI Workflow</span>
+                <span class="material-symbols-outlined text-[18px] text-danger" aria-hidden="true">error</span>
+              </div>
+              <div class="font-headline text-headline-lg text-on-danger-soft" data-design-text-token="headline-lg">Failed</div>
+              <p class="font-mono text-mono-sm text-on-danger-soft tabular-nums" data-design-text-token="mono-sm">build #412 · main branch · 1 error</p>
+            </div>
+          </section>
+
+          <!-- Recent Correlated Activity -->
+          <section class="flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-headline text-headline-sm text-ink" data-design-text-token="headline-sm">Recent Correlated Activity</h3>
+              <a href="../activity-timeline/ActivityTimeline.html" class="font-label text-label-md text-primary hover:underline" data-design-text-token="label-md">Full timeline</a>
+            </div>
+            <ul class="divide-y divide-line border border-line rounded bg-surface">
+              <li class="px-4 py-3 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-danger shrink-0" aria-hidden="true"></span>
+                  <p class="font-body text-body-md text-ink truncate" data-design-text-token="body-md">
+                    <span class="font-medium">Kiro Agent</span> · correlated failure · <span class="font-mono text-mono-sm">kr-prod-9402</span> build logs with commit <span class="font-mono text-mono-sm">8f2a11b</span>
+                  </p>
+                </div>
+                <span class="font-mono text-mono-sm text-ink-2 tabular-nums shrink-0" data-design-text-token="mono-sm">3m ago</span>
+              </li>
+              <li class="px-4 py-3 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-primary shrink-0" aria-hidden="true"></span>
+                  <p class="font-body text-body-md text-ink truncate" data-design-text-token="body-md">
+                    <span class="font-medium">Marcus Chen</span> · pushed commit · <span class="font-mono text-mono-sm">8f2a11b</span> to <span class="font-mono text-mono-sm">origin/main</span>
+                  </p>
+                </div>
+                <span class="font-mono text-mono-sm text-ink-2 tabular-nums shrink-0" data-design-text-token="mono-sm">12m ago</span>
+              </li>
+              <li class="px-4 py-3 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+                  <p class="font-body text-body-md text-ink truncate" data-design-text-token="body-md">
+                    <span class="font-medium">GitHub Actions</span> · completed workflow · <span class="font-mono text-mono-sm">ci-lint-test (#884)</span> successfully
+                  </p>
+                </div>
+                <span class="font-mono text-mono-sm text-ink-2 tabular-nums shrink-0" data-design-text-token="mono-sm">18m ago</span>
+              </li>
+            </ul>
+          </section>
+        </article>
+
+        <!-- Action Bar -->
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-line">
+          <span class="inline-flex items-center gap-1.5 mr-auto font-label text-label-md text-danger" data-design-text-token="label-md">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">monitoring</span>
+            1 active incident
+          </span>
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-surface text-ink border border-line hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:bg-surface-2 transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Refresh</span>
+          </button>
+          <!-- COMPONENT: button-primary -->
+          <a href="../incident-recovery/IncidentRecovery.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-primary text-on-primary border border-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:opacity-80 transition-opacity duration-state-change ease-state-change">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Investigate Incident</span>
+          </a>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+
+</body></html>
