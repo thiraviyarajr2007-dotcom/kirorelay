@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { ExternalLink, GitBranch, GitCommitHorizontal, GitPullRequest, PlayCircle } from 'lucide-react';
 import type { GitCommit, WorkspaceSnapshot } from '@kirorelay/contracts';
 import {
   Button,
   CodeDiffPreview,
   EmptyState,
+  MaterialIcon,
   SearchInput,
   SelectMenu,
   StatusBadge,
@@ -81,43 +81,45 @@ export function GitHubHubScreen({ snapshot, onOpenExternal }: GitHubHubScreenPro
   }, [snapshot.workflowRuns, branchFilter, search]);
 
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
-      <SurfaceCard
-        title={snapshot.repository.fullName}
-        subtitle={`${snapshot.repository.language} · Default branch: ${snapshot.repository.defaultBranch} · ${snapshot.branches.length} branches`}
-        action={
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => onOpenExternal(snapshot.repository.url)}
-          >
-            Open on GitHub
-            <ExternalLink size={13} />
-          </Button>
-        }
-      >
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-          <Tabs
-            ariaLabel="GitHub Hub sections"
-            layoutGroupId="github-hub-tabs"
-            value={tab}
-            onChange={setTab}
-            items={[
-              { id: 'commits', label: 'Commits', count: snapshot.commits.length },
-              { id: 'pulls', label: 'Pull Requests', count: snapshot.pullRequests.length },
-              { id: 'issues', label: 'Issues', count: snapshot.issues.length },
-              { id: 'actions', label: 'Actions', count: snapshot.workflowRuns.length },
-            ]}
-          />
-          <div style={{ flex: '1 1 180px', minWidth: 150 }}>
-            <SearchInput
-              value={search}
-              onChange={setSearch}
-              placeholder="Search commits, PRs, issues..."
-              ariaLabel="Search GitHub records"
-            />
+    <div style={{ display: 'grid', gap: 20 }}>
+      {/* Page Header */}
+      <div className="kr-page-header">
+        <div>
+          <h1 className="kr-h1">{snapshot.repository.fullName}</h1>
+          <div className="kr-caption" style={{ marginTop: 4 }}>
+            {snapshot.repository.language} · Default branch:{' '}
+            <span className="kr-mono">{snapshot.repository.defaultBranch}</span> ·{' '}
+            {snapshot.branches.length} branches
           </div>
-          <div style={{ width: 160 }}>
+        </div>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => onOpenExternal(snapshot.repository.url)}
+        >
+          <span>Open on GitHub</span>
+          <MaterialIcon name="open_in_new" size={16} />
+        </Button>
+      </div>
+
+      {/* Horizontal Underline Tabs + Controls */}
+      <div style={{ display: 'grid', gap: 14 }}>
+        <Tabs
+          variant="underline"
+          ariaLabel="GitHub Hub sections"
+          layoutGroupId="github-hub-tabs"
+          value={tab}
+          onChange={setTab}
+          items={[
+            { id: 'commits', label: 'Commits', count: snapshot.commits.length },
+            { id: 'pulls', label: 'Pull Requests', count: snapshot.pullRequests.length },
+            { id: 'issues', label: 'Issues', count: snapshot.issues.length },
+            { id: 'actions', label: 'Actions', count: snapshot.workflowRuns.length },
+          ]}
+        />
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+          <div style={{ width: 170 }}>
             <SelectMenu
               value={branchFilter}
               onChange={setBranchFilter}
@@ -125,8 +127,16 @@ export function GitHubHubScreen({ snapshot, onOpenExternal }: GitHubHubScreenPro
               ariaLabel="Filter by branch"
             />
           </div>
+          <div style={{ flex: '1 1 220px', minWidth: 160 }}>
+            <SearchInput
+              value={search}
+              onChange={setSearch}
+              placeholder="Search commits, PRs, issues..."
+              ariaLabel="Search GitHub records"
+            />
+          </div>
           {tab === 'commits' && (
-            <div style={{ width: 120 }}>
+            <div style={{ width: 140 }}>
               <SelectMenu
                 value={sortOrder}
                 onChange={setSortOrder}
@@ -139,55 +149,37 @@ export function GitHubHubScreen({ snapshot, onOpenExternal }: GitHubHubScreenPro
             </div>
           )}
         </div>
-      </SurfaceCard>
+      </div>
 
       {tab === 'commits' && (
-        <div className="kr-grid-2">
+        <div className="kr-split-12">
           <SurfaceCard title="Commits" subtitle={`${filteredCommits.length} matching`}>
             {filteredCommits.length === 0 ? (
               <EmptyState
                 title="No commits match"
                 description="Try clearing your search or switching the branch filter."
-                actionLabel="Clear filters"
-                onAction={() => {
-                  setSearch('');
-                  setBranchFilter('all');
-                }}
               />
             ) : (
               <div style={{ display: 'grid', gap: 8 }}>
                 {filteredCommits.map((commit) => {
-                  const isSelected = selectedCommit?.sha === commit.sha;
+                  const active = selectedCommit?.sha === commit.sha;
                   return (
                     <button
                       key={commit.sha}
                       type="button"
-                      className="kr-row-item"
+                      className={`kr-row-item ${active ? 'kr-row-item-active' : ''}`.trim()}
+                      style={{ textAlign: 'left', width: '100%', cursor: 'pointer' }}
                       onClick={() => setSelectedCommit(commit)}
-                      style={{
-                        width: '100%',
-                        textAlign: 'left',
-                        cursor: 'pointer',
-                        borderColor: isSelected ? 'var(--kr-accent)' : undefined,
-                        background: isSelected ? 'var(--kr-accent-subtle)' : undefined,
-                      }}
                     >
-                      <div style={{ minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                          <GitCommitHorizontal size={14} aria-hidden="true" />
-                          <span className="kr-mono" style={{ fontWeight: 600 }}>
-                            {commit.shortSha}
-                          </span>
-                          <span className="kr-caption kr-mono">{commit.branch}</span>
-                        </div>
-                        <div style={{ fontSize: '0.84rem', marginTop: 4 }}>{commit.message}</div>
-                        <div className="kr-caption">
-                          @{commit.authorHandle} · {commit.changedFiles.length} changed file(s)
+                      <div style={{ minWidth: 0, display: 'grid', gap: 4 }}>
+                        <div style={{ fontWeight: 600, fontSize: '0.84rem' }}>{commit.message}</div>
+                        <div className="kr-caption kr-mono">
+                          {commit.shortSha} · @{commit.authorHandle} · {commit.branch}
                         </div>
                       </div>
-                      <StatusBadge tone={commit.ciStatus === 'success' ? 'success' : 'warning'}>
-                        CI {commit.ciStatus}
-                      </StatusBadge>
+                      <span className="kr-caption kr-mono" style={{ flexShrink: 0 }}>
+                        {new Date(commit.committedAt).toLocaleDateString()}
+                      </span>
                     </button>
                   );
                 })}
@@ -196,8 +188,8 @@ export function GitHubHubScreen({ snapshot, onOpenExternal }: GitHubHubScreenPro
           </SurfaceCard>
 
           <SurfaceCard
-            title={selectedCommit ? `Commit ${selectedCommit.shortSha}` : 'Commit Inspector'}
-            subtitle={selectedCommit?.message}
+            title="Selected Commit Details"
+            subtitle={selectedCommit ? selectedCommit.shortSha : 'Select a commit'}
             action={
               selectedCommit && (
                 <Button
@@ -205,8 +197,8 @@ export function GitHubHubScreen({ snapshot, onOpenExternal }: GitHubHubScreenPro
                   size="sm"
                   onClick={() => onOpenExternal(selectedCommit.url)}
                 >
-                  Source
-                  <ExternalLink size={13} />
+                  <span>View</span>
+                  <MaterialIcon name="open_in_new" size={14} />
                 </Button>
               )
             }
@@ -217,20 +209,50 @@ export function GitHubHubScreen({ snapshot, onOpenExternal }: GitHubHubScreenPro
                 description="Choose a commit from the list to inspect changed files and patch previews."
               />
             ) : (
-              <div style={{ display: 'grid', gap: 12 }}>
-                {selectedCommit.changedFiles.map((file) => (
-                  <div key={file.path} style={{ display: 'grid', gap: 6 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                      <span className="kr-mono" style={{ fontWeight: 600 }}>
-                        {file.path}
-                      </span>
-                      <span className="kr-caption kr-mono">
-                        +{file.additions} / -{file.deletions}
-                      </span>
-                    </div>
-                    {file.patchPreview && <CodeDiffPreview diff={file.patchPreview} />}
+              <div style={{ display: 'grid', gap: 16 }}>
+                <dl className="kr-grid-2" style={{ margin: 0, gap: 10 }}>
+                  <div>
+                    <dt className="kr-dl-label">Commit SHA</dt>
+                    <dd className="kr-dl-value kr-mono">{selectedCommit.shortSha}</dd>
                   </div>
-                ))}
+                  <div>
+                    <dt className="kr-dl-label">Author</dt>
+                    <dd className="kr-dl-value">@{selectedCommit.authorHandle}</dd>
+                  </div>
+                  <div>
+                    <dt className="kr-dl-label">Branch</dt>
+                    <dd className="kr-dl-value kr-mono">{selectedCommit.branch}</dd>
+                  </div>
+                  <div>
+                    <dt className="kr-dl-label">Committed</dt>
+                    <dd className="kr-dl-value">
+                      {new Date(selectedCommit.committedAt).toLocaleString()}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div style={{ display: 'grid', gap: 12 }}>
+                  {selectedCommit.changedFiles.map((file) => (
+                    <div key={file.path} style={{ display: 'grid', gap: 6 }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          gap: 8,
+                        }}
+                      >
+                        <span className="kr-mono" style={{ fontWeight: 600 }}>
+                          {file.path}
+                        </span>
+                        <span className="kr-caption kr-mono">
+                          +{file.additions} / -{file.deletions}
+                        </span>
+                      </div>
+                      {file.patchPreview && <CodeDiffPreview diff={file.patchPreview} />}
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </SurfaceCard>
@@ -246,25 +268,24 @@ export function GitHubHubScreen({ snapshot, onOpenExternal }: GitHubHubScreenPro
               {filteredPulls.map((pr) => (
                 <div key={pr.number} className="kr-row-item">
                   <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                      <GitPullRequest size={14} aria-hidden="true" />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <MaterialIcon name="merge" size={16} />
                       <span className="kr-mono" style={{ fontWeight: 600 }}>
                         #{pr.number}
                       </span>
-                      <span style={{ fontWeight: 560 }}>{pr.title}</span>
+                      <span style={{ fontWeight: 600 }}>{pr.title}</span>
                     </div>
                     <div className="kr-caption" style={{ marginTop: 4 }}>
-                      <GitBranch size={12} style={{ verticalAlign: 'middle' }} />{' '}
                       <span className="kr-mono">{pr.sourceBranch}</span> →{' '}
                       <span className="kr-mono">{pr.targetBranch}</span> · @{pr.authorHandle}
                     </div>
                   </div>
-                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                     <StatusBadge tone={pr.state === 'merged' ? 'info' : 'success'}>
                       {pr.state}
                     </StatusBadge>
-                    <Button variant="ghost" size="sm" onClick={() => onOpenExternal(pr.url)}>
-                      <ExternalLink size={13} />
+                    <Button variant="ghost" size="icon" onClick={() => onOpenExternal(pr.url)}>
+                      <MaterialIcon name="open_in_new" size={16} />
                     </Button>
                   </div>
                 </div>
@@ -283,15 +304,15 @@ export function GitHubHubScreen({ snapshot, onOpenExternal }: GitHubHubScreenPro
               {filteredIssues.map((issue) => (
                 <div key={issue.number} className="kr-row-item">
                   <div>
-                    <div style={{ fontWeight: 560 }}>
+                    <div style={{ fontWeight: 600 }}>
                       <span className="kr-mono">#{issue.number}</span> {issue.title}
                     </div>
                     <div className="kr-caption" style={{ marginTop: 4 }}>
-                      @{issue.authorHandle} · Labels: {issue.labels.join(', ')}
+                      @{issue.authorHandle} · Labels: {issue.labels.join(', ') || 'none'}
                     </div>
                   </div>
-                  <Button variant="ghost" size="sm" onClick={() => onOpenExternal(issue.url)}>
-                    <ExternalLink size={13} />
+                  <Button variant="ghost" size="icon" onClick={() => onOpenExternal(issue.url)}>
+                    <MaterialIcon name="open_in_new" size={16} />
                   </Button>
                 </div>
               ))}
@@ -303,26 +324,30 @@ export function GitHubHubScreen({ snapshot, onOpenExternal }: GitHubHubScreenPro
       {tab === 'actions' && (
         <SurfaceCard title="GitHub Actions Workflow Runs">
           {filteredRuns.length === 0 ? (
-            <EmptyState title="No workflow runs match" description="Adjust your search or branch filter." />
+            <EmptyState
+              title="No workflow runs match"
+              description="Adjust your search or branch filter."
+            />
           ) : (
             <div style={{ display: 'grid', gap: 8 }}>
               {filteredRuns.map((run) => (
                 <div key={run.id} className="kr-row-item">
                   <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <PlayCircle size={14} aria-hidden="true" />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <MaterialIcon name="play_circle" size={16} />
                       <span style={{ fontWeight: 600 }}>{run.name}</span>
                     </div>
                     <div className="kr-caption kr-mono" style={{ marginTop: 4 }}>
-                      {run.workflowFile} · {run.branch} · {run.commitSha.slice(0, 7)} · {run.durationSec}s
+                      {run.workflowFile} · {run.branch} · {run.commitSha.slice(0, 7)} ·{' '}
+                      {run.durationSec}s
                     </div>
                   </div>
-                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                     <StatusBadge tone={run.conclusion === 'success' ? 'success' : 'error'}>
                       {run.conclusion ?? run.status}
                     </StatusBadge>
-                    <Button variant="ghost" size="sm" onClick={() => onOpenExternal(run.url)}>
-                      <ExternalLink size={13} />
+                    <Button variant="ghost" size="icon" onClick={() => onOpenExternal(run.url)}>
+                      <MaterialIcon name="open_in_new" size={16} />
                     </Button>
                   </div>
                 </div>

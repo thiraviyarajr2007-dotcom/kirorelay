@@ -1,16 +1,7 @@
 import React from 'react';
-import {
-  AlertTriangle,
-  ArrowRight,
-  CheckCircle2,
-  GitBranch,
-  GitCommitHorizontal,
-  RefreshCw,
-  ShieldAlert,
-} from 'lucide-react';
 import type { ScreenId, WorkspaceSnapshot } from '@kirorelay/contracts';
-import { deriveEvidenceProjectStatus, INCIDENT_STATE_LABELS } from '@kirorelay/core';
-import { Button, StatusBadge, SurfaceCard } from '@kirorelay/ui';
+import { deriveEvidenceProjectStatus } from '@kirorelay/core';
+import { Button, MaterialIcon, StatusBadge, SurfaceCard } from '@kirorelay/ui';
 
 export interface ProjectPulseScreenProps {
   snapshot: WorkspaceSnapshot;
@@ -24,7 +15,6 @@ export function ProjectPulseScreen({
   onRefresh,
 }: ProjectPulseScreenProps) {
   const status = deriveEvidenceProjectStatus(snapshot);
-  const latestCommit = snapshot.commits[0];
   const latestCi = snapshot.workflowRuns[0];
   const latestProd = snapshot.deployments.find((d) => d.environment === 'production');
   const activeIncidents = snapshot.incidents.filter(
@@ -34,6 +24,12 @@ export function ProjectPulseScreen({
 
   const githubConn = snapshot.connections.find((c) => c.provider === 'github');
   const vercelConn = snapshot.connections.find((c) => c.provider === 'vercel');
+  const dirtyCount = snapshot.localStatus.dirtyFiles.length;
+
+  const incidentSummaryLabel =
+    activeIncidents.length === 1
+      ? '1 active incident'
+      : `${activeIncidents.length} active incidents`;
 
   const statusTone =
     status.level === 'healthy'
@@ -44,250 +40,326 @@ export function ProjectPulseScreen({
       ? 'neutral'
       : 'error';
 
+  const vercelDegraded =
+    vercelConn?.status !== 'connected' ||
+    latestProd?.status === 'error' ||
+    latestProd?.status === 'canceled';
+
+  const ciFailed = latestCi && latestCi.conclusion && latestCi.conclusion !== 'success';
+
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
-      <SurfaceCard
-        subtle
-        action={
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {primaryIncident && (
-              <Button variant="primary" size="sm" onClick={() => onNavigate('incidents')}>
-                {activeIncidents.length > 0 ? 'Investigate Incident' : 'View Incident Record'}
-                <ArrowRight size={14} />
-              </Button>
-            )}
-            {status.level === 'disconnected' && (
-              <Button variant="primary" size="sm" onClick={() => onNavigate('connections')}>
-                Connect Providers
-              </Button>
-            )}
-            <Button variant="secondary" size="sm" onClick={onRefresh}>
-              <RefreshCw size={14} />
-              Refresh
-            </Button>
+    <div style={{ display: 'grid', gap: 20 }}>
+      {/* Critical / Status Alert Banner */}
+      {activeIncidents.length > 0 && primaryIncident ? (
+        <div className="kr-banner-danger" role="status">
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, minWidth: 0 }}>
+            <MaterialIcon
+              name="warning"
+              size={20}
+              className="kr-banner-icon"
+            />
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontWeight: 600, color: 'var(--kr-error-fg)', fontSize: '0.875rem' }}>
+                {status.headline}
+              </div>
+              <div style={{ color: 'var(--kr-error-fg)', fontSize: '0.8125rem', marginTop: 2 }}>
+                {status.rationale}
+              </div>
+            </div>
           </div>
+          <Button
+            variant="danger"
+            size="sm"
+            onClick={() => onNavigate('incidents', primaryIncident.id)}
+          >
+            Investigate Incident
+          </Button>
+        </div>
+      ) : (
+        <div className="kr-banner-success" role="status">
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, minWidth: 0 }}>
+            <MaterialIcon name="check_circle" size={20} />
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontWeight: 600, color: 'var(--kr-success-fg)', fontSize: '0.875rem' }}>
+                {status.headline}
+              </div>
+              <div style={{ color: 'var(--kr-success-fg)', fontSize: '0.8125rem', marginTop: 2 }}>
+                {status.rationale}
+              </div>
+            </div>
+          </div>
+          {status.level === 'disconnected' ? (
+            <Button variant="primary" size="sm" onClick={() => onNavigate('connections')}>
+              Connect Providers
+            </Button>
+          ) : primaryIncident ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => onNavigate('incidents', primaryIncident.id)}
+            >
+              View Incident Record
+            </Button>
+          ) : null}
+        </div>
+      )}
+
+      {/* Operational Health Status Card */}
+      <SurfaceCard
+        title="Operational Health Status"
+        subtitle="What requires my attention right now across local Git, GitHub, and Vercel"
+        action={
+          <button
+            type="button"
+            className="kr-btn kr-btn-ghost kr-btn-sm"
+            style={{ color: 'var(--kr-accent-text)' }}
+            onClick={() => onNavigate('connections')}
+          >
+            View diagnostics
+          </button>
         }
-        title={status.headline}
-        subtitle={`Last refreshed ${new Date(snapshot.lastRefreshedAt).toLocaleTimeString()} · Evidence-based status (no arbitrary score)`}
       >
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
-          {status.level === 'healthy' ? (
-            <CheckCircle2 size={18} style={{ color: 'var(--kr-success)', flexShrink: 0, marginTop: 2 }} />
-          ) : (
-            <AlertTriangle size={18} style={{ color: 'var(--kr-error)', flexShrink: 0, marginTop: 2 }} />
-          )}
-          <div style={{ display: 'grid', gap: 6 }}>
-            <div style={{ fontSize: '0.875rem' }}>{status.rationale}</div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <StatusBadge tone={statusTone}>{status.level.replace('_', ' ')}</StatusBadge>
-              <StatusBadge tone={snapshot.provenance === 'demo' ? 'demo' : 'success'}>
-                {snapshot.provenance === 'demo' ? 'Demo Fixture Data' : 'Live Provider Telemetry'}
-              </StatusBadge>
+        <div style={{ display: 'grid', gap: 20 }}>
+          {/* Workspace Context 5-col bar */}
+          <div className="kr-context-bar">
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+                marginBottom: 12,
+                flexWrap: 'wrap',
+              }}
+            >
+              <span style={{ fontWeight: 600, fontSize: '0.8125rem' }}>Workspace Context</span>
+              <StatusBadge tone={statusTone}>{status.level.replace(/_/g, ' ')}</StatusBadge>
+            </div>
+            <dl className="kr-grid-5" style={{ margin: 0 }}>
+              <div>
+                <dt className="kr-dl-label">Current repository</dt>
+                <dd className="kr-dl-value kr-mono">{snapshot.repository.fullName}</dd>
+              </div>
+              <div>
+                <dt className="kr-dl-label">Current Git branch</dt>
+                <dd className="kr-dl-value kr-mono">{snapshot.localStatus.branch}</dd>
+              </div>
+              <div>
+                <dt className="kr-dl-label">Last refresh timestamp</dt>
+                <dd className="kr-dl-value">
+                  {new Date(snapshot.lastRefreshedAt).toLocaleTimeString()}
+                </dd>
+              </div>
+              <div>
+                <dt className="kr-dl-label">Demo or Live provenance</dt>
+                <dd
+                  className="kr-dl-value"
+                  style={{
+                    color:
+                      snapshot.provenance === 'live'
+                        ? 'var(--kr-success)'
+                        : 'var(--kr-accent-text)',
+                    fontWeight: 600,
+                  }}
+                >
+                  {snapshot.provenance === 'live'
+                    ? 'Live (Connected to Kiro IDE)'
+                    : 'Demo (Isolated Fixture)'}
+                </dd>
+              </div>
+              <div>
+                <dt className="kr-dl-label">Active incident records</dt>
+                <dd
+                  className="kr-dl-value"
+                  style={{
+                    color: activeIncidents.length > 0 ? 'var(--kr-error)' : 'var(--kr-success)',
+                    fontWeight: 600,
+                  }}
+                >
+                  {incidentSummaryLabel}
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          {/* 4 Stat Tiles */}
+          <div className="kr-grid-4">
+            <div className="kr-stat-tile">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span className="kr-caption">Local Tree Status</span>
+                <MaterialIcon
+                  name={dirtyCount === 0 ? 'check_circle' : 'edit_note'}
+                  size={18}
+                />
+              </div>
+              <div className="kr-stat-value">
+                {dirtyCount === 0 ? 'Clean' : `${dirtyCount} Changed`}
+              </div>
+              <div className="kr-caption kr-mono">
+                {snapshot.localStatus.ahead} ahead · {snapshot.localStatus.behind} behind ·{' '}
+                {dirtyCount} uncommitted
+              </div>
+            </div>
+
+            <div className="kr-stat-tile">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span className="kr-caption">GitHub Connection</span>
+                <MaterialIcon
+                  name={githubConn?.status === 'disconnected' ? 'link_off' : 'check_circle'}
+                  size={18}
+                />
+              </div>
+              <div className="kr-stat-value">
+                {githubConn?.status === 'connected'
+                  ? 'Connected'
+                  : githubConn?.status === 'connected_demo'
+                  ? 'Demo Ready'
+                  : 'Disconnected'}
+              </div>
+              <div className="kr-caption kr-mono">
+                {githubConn?.displayName ?? 'github.com'} ·{' '}
+                {snapshot.commits[0]?.shortSha ?? 'no commits'}
+              </div>
+            </div>
+
+            <div
+              className={`kr-stat-tile ${vercelDegraded ? 'kr-stat-tile-warning' : ''}`.trim()}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span className="kr-caption">Vercel Connection</span>
+                <MaterialIcon
+                  name={vercelDegraded ? 'warning' : 'check_circle'}
+                  size={18}
+                />
+              </div>
+              <div
+                className="kr-stat-value"
+                style={{ color: vercelDegraded ? 'var(--kr-warning-fg)' : undefined }}
+              >
+                {latestProd?.status === 'error'
+                  ? 'Degraded'
+                  : vercelConn?.status === 'connected'
+                  ? 'Connected'
+                  : vercelConn?.status === 'connected_demo'
+                  ? 'Demo Ready'
+                  : 'Disconnected'}
+              </div>
+              <div className="kr-caption kr-mono">
+                {latestProd
+                  ? `${latestProd.id} · ${latestProd.status}`
+                  : vercelConn?.lastError ?? 'No deployments'}
+              </div>
+            </div>
+
+            <div className={`kr-stat-tile ${ciFailed ? 'kr-stat-tile-danger' : ''}`.trim()}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span className="kr-caption">Latest CI Workflow</span>
+                <MaterialIcon name={ciFailed ? 'error' : 'check_circle'} size={18} />
+              </div>
+              <div
+                className="kr-stat-value"
+                style={{ color: ciFailed ? 'var(--kr-error-fg)' : undefined }}
+              >
+                {latestCi
+                  ? ciFailed
+                    ? 'Failed'
+                    : latestCi.conclusion ?? latestCi.status
+                  : 'None'}
+              </div>
+              <div className="kr-caption kr-mono">
+                {latestCi
+                  ? `${latestCi.name} · ${latestCi.branch} · ${latestCi.durationSec}s`
+                  : 'No workflow runs'}
+              </div>
+            </div>
+          </div>
+
+          {/* Recent Correlated Activity */}
+          <div style={{ display: 'grid', gap: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ fontWeight: 600, fontSize: '0.875rem' }}>
+                Recent Correlated Activity
+              </span>
+              <button
+                type="button"
+                className="kr-btn kr-btn-ghost kr-btn-sm"
+                style={{ color: 'var(--kr-accent-text)' }}
+                onClick={() => onNavigate('timeline')}
+              >
+                Full timeline
+              </button>
+            </div>
+
+            <div style={{ display: 'grid', gap: 8 }}>
+              {snapshot.timeline.slice(0, 4).map((ev) => {
+                const dotColor =
+                  ev.status === 'error'
+                    ? 'var(--kr-error)'
+                    : ev.status === 'success'
+                    ? 'var(--kr-success)'
+                    : ev.status === 'warning'
+                    ? 'var(--kr-warning)'
+                    : 'var(--kr-accent)';
+                return (
+                  <div key={ev.id} className="kr-row-item">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                      <span
+                        style={{
+                          width: 8,
+                          height: 8,
+                          borderRadius: '50%',
+                          background: dotColor,
+                          flexShrink: 0,
+                        }}
+                        aria-hidden="true"
+                      />
+                      <div style={{ minWidth: 0 }}>
+                        <span style={{ fontWeight: 600, fontSize: '0.8125rem' }}>{ev.title}</span>{' '}
+                        <span className="kr-caption">{ev.description}</span>
+                      </div>
+                    </div>
+                    <span className="kr-caption kr-mono" style={{ flexShrink: 0 }}>
+                      {new Date(ev.timestamp).toLocaleTimeString()}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
       </SurfaceCard>
 
-      <div className="kr-grid-2">
-        <SurfaceCard
-          title="Workspace & Git"
-          subtitle={snapshot.repository.fullName}
-          action={
-            <Button variant="ghost" size="sm" onClick={() => onNavigate('github')}>
-              GitHub Hub
-            </Button>
-          }
+      {/* Bottom Action Bar */}
+      <div className="kr-bottom-bar">
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            color: activeIncidents.length > 0 ? 'var(--kr-error)' : 'var(--kr-success)',
+            fontSize: '0.8125rem',
+            fontWeight: 500,
+          }}
         >
-          <div style={{ display: 'grid', gap: 10 }}>
-            <div className="kr-row-item">
-              <div>
-                <div className="kr-caption">Current branch</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 600 }}>
-                  <GitBranch size={14} aria-hidden="true" />
-                  <span className="kr-mono">{snapshot.localStatus.branch}</span>
-                </div>
-              </div>
-              <StatusBadge tone={snapshot.localStatus.dirtyFiles.length > 0 ? 'warning' : 'success'}>
-                {snapshot.localStatus.dirtyFiles.length > 0
-                  ? `${snapshot.localStatus.dirtyFiles.length} local change`
-                  : 'Working tree clean'}
-              </StatusBadge>
-            </div>
+          <MaterialIcon name={activeIncidents.length > 0 ? 'timeline' : 'verified'} size={18} />
+          <span>{incidentSummaryLabel}</span>
+        </div>
 
-            {latestCommit && (
-              <div className="kr-row-item">
-                <div style={{ minWidth: 0 }}>
-                  <div className="kr-caption">Latest commit</div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <GitCommitHorizontal size={14} style={{ flexShrink: 0 }} aria-hidden="true" />
-                    <span className="kr-mono" style={{ fontWeight: 600 }}>
-                      {latestCommit.shortSha}
-                    </span>
-                    <span
-                      style={{
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        fontSize: '0.82rem',
-                      }}
-                    >
-                      {latestCommit.message}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <StatusBadge
-                tone={
-                  githubConn?.status === 'connected'
-                    ? 'success'
-                    : githubConn?.status === 'connected_demo'
-                    ? 'info'
-                    : 'warning'
-                }
-              >
-                GitHub: {githubConn?.status ?? 'disconnected'}
-              </StatusBadge>
-              <StatusBadge
-                tone={
-                  vercelConn?.status === 'connected'
-                    ? 'success'
-                    : vercelConn?.status === 'connected_demo'
-                    ? 'info'
-                    : 'warning'
-                }
-              >
-                Vercel: {vercelConn?.status ?? 'disconnected'}
-              </StatusBadge>
-            </div>
-          </div>
-        </SurfaceCard>
-
-        <SurfaceCard
-          title="CI & Production Deployment"
-          subtitle={snapshot.vercelProject.name}
-          action={
-            <Button variant="ghost" size="sm" onClick={() => onNavigate('deployments')}>
-              Deployments
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <Button variant="secondary" size="sm" onClick={onRefresh}>
+            <MaterialIcon name="refresh" size={16} />
+            Refresh
+          </Button>
+          {primaryIncident && (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => onNavigate('incidents', primaryIncident.id)}
+            >
+              {activeIncidents.length > 0 ? 'Investigate Incident' : 'View Incident Record'}
             </Button>
-          }
-        >
-          <div style={{ display: 'grid', gap: 10 }}>
-            <div className="kr-row-item">
-              <div>
-                <div className="kr-caption">Latest CI workflow</div>
-                <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>
-                  {latestCi ? latestCi.name : 'No recent runs'}
-                </div>
-              </div>
-              {latestCi && (
-                <StatusBadge tone={latestCi.conclusion === 'success' ? 'success' : 'error'}>
-                  {latestCi.conclusion ?? latestCi.status}
-                </StatusBadge>
-              )}
-            </div>
-
-            <div className="kr-row-item">
-              <div>
-                <div className="kr-caption">Production deployment</div>
-                <div className="kr-mono" style={{ fontWeight: 600 }}>
-                  {latestProd ? `${latestProd.id} (${latestProd.shortSha})` : 'None'}
-                </div>
-              </div>
-              {latestProd && (
-                <StatusBadge
-                  tone={
-                    latestProd.status === 'ready'
-                      ? 'success'
-                      : latestProd.status === 'error'
-                      ? 'error'
-                      : 'warning'
-                  }
-                >
-                  {latestProd.status.toUpperCase()}
-                </StatusBadge>
-              )}
-            </div>
-          </div>
-        </SurfaceCard>
-      </div>
-
-      <div className="kr-grid-2">
-        <SurfaceCard
-          title="Active Incidents"
-          action={
-            <Button variant="ghost" size="sm" onClick={() => onNavigate('incidents')}>
-              Open Recovery Engine
-            </Button>
-          }
-        >
-          {snapshot.incidents.length === 0 ? (
-            <div className="kr-caption">No incidents recorded.</div>
-          ) : (
-            <div style={{ display: 'grid', gap: 8 }}>
-              {snapshot.incidents.map((inc) => (
-                <div key={inc.id} className="kr-row-item">
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                      <ShieldAlert size={14} style={{ color: 'var(--kr-error)' }} aria-hidden="true" />
-                      <span className="kr-mono" style={{ fontWeight: 600 }}>
-                        {inc.id}
-                      </span>
-                      <StatusBadge tone={inc.state === 'recovered' ? 'success' : 'error'}>
-                        {INCIDENT_STATE_LABELS[inc.state]}
-                      </StatusBadge>
-                    </div>
-                    <div style={{ fontSize: '0.84rem', marginTop: 4 }}>{inc.title}</div>
-                  </div>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => onNavigate('incidents', inc.id)}
-                  >
-                    Inspect
-                  </Button>
-                </div>
-              ))}
-            </div>
           )}
-        </SurfaceCard>
-
-        <SurfaceCard
-          title="Recent Correlated Activity"
-          action={
-            <Button variant="ghost" size="sm" onClick={() => onNavigate('timeline')}>
-              Full Timeline
-            </Button>
-          }
-        >
-          <div style={{ display: 'grid', gap: 8 }}>
-            {snapshot.timeline.slice(0, 4).map((ev) => (
-              <div key={ev.id} className="kr-row-item">
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: '0.84rem', fontWeight: 560 }}>{ev.title}</div>
-                  <div className="kr-caption">
-                    {ev.sourceLabel} · <span className="kr-mono">{ev.sourceId}</span>
-                  </div>
-                </div>
-                <StatusBadge
-                  tone={
-                    ev.status === 'success'
-                      ? 'success'
-                      : ev.status === 'error'
-                      ? 'error'
-                      : ev.status === 'warning'
-                      ? 'warning'
-                      : 'info'
-                  }
-                >
-                  {ev.status}
-                </StatusBadge>
-              </div>
-            ))}
-          </div>
-        </SurfaceCard>
+        </div>
       </div>
     </div>
   );

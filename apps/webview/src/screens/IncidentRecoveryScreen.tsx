@@ -1,15 +1,4 @@
 import React from 'react';
-import {
-  CheckCircle2,
-  ClipboardCopy,
-  FileCode2,
-  FlaskConical,
-  GitCommitHorizontal,
-  Play,
-  RotateCcw,
-  ShieldCheck,
-  Sparkles,
-} from 'lucide-react';
 import type { IncidentState, WorkspaceSnapshot } from '@kirorelay/contracts';
 import { INCIDENT_STATE_LABELS, TERMINAL_INCIDENT_STATES } from '@kirorelay/core';
 import {
@@ -17,6 +6,7 @@ import {
   CodeDiffPreview,
   EmptyState,
   LogViewer,
+  MaterialIcon,
   SelectMenu,
   StatusBadge,
   SurfaceCard,
@@ -93,10 +83,18 @@ export function IncidentRecoveryScreen({
     (d) => d.id === incident.failedDeploymentId
   );
 
+  const verificationCount = [
+    incident.verification.buildRecovered,
+    incident.verification.deploymentReady,
+    incident.verification.productionPromotionVerified,
+    incident.verification.applicationHealthVerified,
+  ].filter(Boolean).length;
+
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div style={{ display: 'grid', gap: 20 }}>
+      {/* Incident selector when multiple incidents exist */}
       {snapshot.incidents.length > 1 && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <span className="kr-caption">Select incident:</span>
           <div style={{ width: 320 }}>
             <SelectMenu
@@ -112,45 +110,12 @@ export function IncidentRecoveryScreen({
         </div>
       )}
 
-      <SurfaceCard
-        title={`${incident.id}: ${incident.title}`}
-        subtitle={`${incident.repositoryFullName} (${incident.branch}) · Correlated commit ${incident.correlatedCommitSha.slice(0, 7)}`}
-        action={
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => onOpenKiroInvestigation(incident.id)}
-            >
-              <Sparkles size={13} />
-              Copy Kiro MCP Prompt
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => onExportContext(incident.id, 'markdown')}
-            >
-              <ClipboardCopy size={13} />
-              Copy Markdown
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => onExportContext(incident.id, 'json')}
-            >
-              Export JSON
-            </Button>
-            {snapshot.provenance === 'demo' && (
-              <Button variant="ghost" size="sm" onClick={onResetDemo}>
-                <RotateCcw size={13} />
-                Reset Demo
-              </Button>
-            )}
-          </div>
-        }
-      >
-        <div style={{ display: 'grid', gap: 12 }}>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+      {/* Page Header */}
+      <div className="kr-page-header">
+        <div style={{ display: 'grid', gap: 6 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <h1 className="kr-h1">{incident.title}</h1>
+            <StatusBadge tone="error">Severity: {incident.severity.toUpperCase()}</StatusBadge>
             <StatusBadge
               tone={
                 incident.state === 'recovered'
@@ -162,305 +127,172 @@ export function IncidentRecoveryScreen({
             >
               State: {INCIDENT_STATE_LABELS[incident.state]}
             </StatusBadge>
-            <StatusBadge tone="error">Severity: {incident.severity.toUpperCase()}</StatusBadge>
             <StatusBadge tone={incident.provenance === 'demo' ? 'demo' : 'success'}>
               {incident.provenance === 'demo' ? 'Demo Simulation State Machine' : 'Live Incident'}
             </StatusBadge>
           </div>
-
-          <div className="kr-stepper" aria-label="Incident recovery lifecycle">
-            {LIFECYCLE_STEPS.map((step, idx) => {
-              const isDone =
-                incident.state === 'recovered'
-                  ? true
-                  : currentStepIndex > idx;
-              const isActive = currentStepIndex === idx && incident.state !== 'recovered';
-              return (
-                <span
-                  key={step.state}
-                  className={`kr-step-pill ${
-                    isDone ? 'kr-step-pill-done' : isActive ? 'kr-step-pill-active' : ''
-                  }`.trim()}
-                >
-                  {isDone ? <CheckCircle2 size={12} /> : null}
-                  {step.label}
-                </span>
-              );
-            })}
+          <div className="kr-caption kr-mono">
+            {incident.repositoryFullName} ({incident.branch}) · Correlated commit{' '}
+            {incident.correlatedCommitSha.slice(0, 7)}
           </div>
         </div>
-      </SurfaceCard>
 
-      <SurfaceCard
-        subtle
-        title={
-          incident.provenance === 'demo'
-            ? 'Production Recovery Engine — Interactive Workflow (Demo)'
-            : 'Production Recovery Engine — Live Human-in-the-Loop Recovery'
-        }
-        subtitle={
-          isTerminal
-            ? `Incident is in terminal state "${INCIDENT_STATE_LABELS[incident.state]}".`
-            : 'Advance the incident through investigation, human approval, testing, and deployment verification.'
-        }
-      >
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-          {!isTerminal && incident.provenance === 'demo' && (
-            <>
-              {incident.state === 'ready_for_investigation' && (
-                <Button
-                  variant="primary"
-                  onClick={() =>
-                    onTransition(
-                      incident.id,
-                      'investigating',
-                      'Started Demo Kiro Agent investigation with assembled evidence package.'
-                    )
-                  }
-                >
-                  <Sparkles size={15} />
-                  Start Demo Kiro Investigation
-                </Button>
-              )}
-
-              {incident.state === 'investigating' && (
-                <Button
-                  variant="primary"
-                  onClick={() =>
-                    onTransition(
-                      incident.id,
-                      'fix_proposed',
-                      'Demo Kiro Agent proposed a fix for src/config/env.ts and route.ts.'
-                    )
-                  }
-                >
-                  <Sparkles size={15} />
-                  Generate Proposed Fix (Demo)
-                </Button>
-              )}
-
-              {incident.state === 'fix_proposed' && (
-                <Button
-                  variant="primary"
-                  onClick={() =>
-                    onTransition(
-                      incident.id,
-                      'awaiting_approval',
-                      'Submitted proposed fix for explicit human review.'
-                    )
-                  }
-                >
-                  Submit for Human Approval
-                </Button>
-              )}
-
-              {incident.state === 'awaiting_approval' && (
-                <>
-                  {!incident.proposedFix?.approvedByHuman ? (
-                    <Button variant="primary" onClick={() => onApproveFix(incident.id)}>
-                      <ShieldCheck size={15} />
-                      Approve Proposed Fix (Human Gate)
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="primary"
-                      onClick={() =>
-                        onTransition(
-                          incident.id,
-                          'testing',
-                          'Executed unit tests after explicit developer approval.'
-                        )
-                      }
-                    >
-                      <FlaskConical size={15} />
-                      Run Verification Tests
-                    </Button>
-                  )}
-                </>
-              )}
-
-              {incident.state === 'testing' && (
-                <Button
-                  variant="primary"
-                  onClick={() =>
-                    onTransition(
-                      incident.id,
-                      'awaiting_deployment',
-                      'Approved change committed & pushed (Simulated); monitoring subsequent Vercel deployment.'
-                    )
-                  }
-                >
-                  <Play size={15} />
-                  Commit, Push & Monitor Deployment (Demo)
-                </Button>
-              )}
-
-              {incident.state === 'awaiting_deployment' && (
-                <Button
-                  variant="primary"
-                  onClick={() =>
-                    onTransition(
-                      incident.id,
-                      'verifying',
-                      'Subsequent production deployment dpl_01J_PROD_RECOVERED reported READY; verifying.'
-                    )
-                  }
-                >
-                  Check Subsequent Deployment Status (Demo)
-                </Button>
-              )}
-
-              {incident.state === 'verifying' && (
-                <Button
-                  variant="primary"
-                  onClick={() =>
-                    onTransition(
-                      incident.id,
-                      'recovered',
-                      'Verified production deployment dpl_01J_PROD_RECOVERED is READY (Demo Mode).'
-                    )
-                  }
-                >
-                  <CheckCircle2 size={15} />
-                  Confirm Verified Recovery
-                </Button>
-              )}
-
-              <Button
-                variant="danger"
-                size="sm"
-                onClick={() =>
-                  onTransition(incident.id, 'unresolved', 'Marked unresolved by developer.')
-                }
-              >
-                Mark Unresolved
-              </Button>
-            </>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {snapshot.provenance === 'demo' && (
+            <Button variant="secondary" size="sm" onClick={onResetDemo}>
+              <MaterialIcon name="restart_alt" size={16} />
+              Reset Demo
+            </Button>
           )}
-
-          {!isTerminal && incident.provenance === 'live' && (
-            <>
-              {(incident.state === 'ready_for_investigation' ||
-                incident.state === 'investigating' ||
-                incident.state === 'fix_proposed') &&
-                onRecordWorkingTreeFix && (
-                  <Button variant="primary" onClick={() => onRecordWorkingTreeFix(incident.id)}>
-                    <FileCode2 size={15} />
-                    Record Working-Tree Fix (git diff HEAD)
-                  </Button>
-                )}
-
-              {incident.state === 'awaiting_approval' && (
-                <>
-                  {!incident.proposedFix?.approvedByHuman ? (
-                    <Button variant="primary" onClick={() => onApproveFix(incident.id)}>
-                      <ShieldCheck size={15} />
-                      Approve Recorded Fix (SHA-256)
-                    </Button>
-                  ) : (
-                    onRunAuthorizedTest && (
-                      <Button
-                        variant="primary"
-                        onClick={() => onRunAuthorizedTest(incident.id, 'test')}
-                      >
-                        <FlaskConical size={15} />
-                        Run Authorized `npm run test`
-                      </Button>
-                    )
-                  )}
-                </>
-              )}
-
-              {incident.state === 'testing' &&
-                incident.testResult?.status === 'passed' &&
-                onRecordRecoveryCommit && (
-                  <Button variant="primary" onClick={() => onRecordRecoveryCommit(incident.id)}>
-                    <GitCommitHorizontal size={15} />
-                    Record Pushed HEAD Commit SHA
-                  </Button>
-                )}
-
-              {incident.state === 'awaiting_deployment' && onVerifyLiveRecovery && (
-                <Button variant="primary" onClick={() => onVerifyLiveRecovery(incident.id)}>
-                  <CheckCircle2 size={15} />
-                  Verify Live Vercel Deployment
-                </Button>
-              )}
-
-              <Button
-                variant="danger"
-                size="sm"
-                onClick={() =>
-                  onTransition(incident.id, 'unresolved', 'Marked unresolved by developer.')
-                }
-              >
-                Mark Unresolved
-              </Button>
-            </>
-          )}
-
-          {incident.state === 'recovered' && (
-            <StatusBadge tone="success">
-              Recovery Verified against deployment {incident.recoveryDeploymentId}
-            </StatusBadge>
-          )}
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => onOpenKiroInvestigation(incident.id)}
+          >
+            <MaterialIcon name="auto_awesome" size={16} />
+            Copy Kiro MCP Prompt
+          </Button>
         </div>
-      </SurfaceCard>
-
-      <div className="kr-grid-2">
-        <SurfaceCard
-          title="Suspected Cause"
-          subtitle="Explicitly separated from verified facts"
-          action={<StatusBadge tone="warning">Hypothesis</StatusBadge>}
-        >
-          <div style={{ display: 'grid', gap: 10 }}>
-            <p style={{ margin: 0, fontSize: '0.875rem' }}>
-              {incident.suspectedCause.statement}
-            </p>
-            <div className="kr-caption">{incident.suspectedCause.confidenceNote}</div>
-          </div>
-        </SurfaceCard>
-
-        <SurfaceCard
-          title="Evidence Provenance"
-          subtitle="Facts, hypotheses, AI suggestions, and verified results"
-        >
-          <div style={{ display: 'grid', gap: 8 }}>
-            {incident.evidenceItems.map((ev) => (
-              <div key={ev.id} className="kr-row-item">
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 600, fontSize: '0.84rem' }}>{ev.label}</div>
-                  <div className="kr-caption">{ev.summary}</div>
-                  <div className="kr-caption kr-mono">Source: {ev.source}</div>
-                </div>
-                <StatusBadge
-                  tone={
-                    ev.claimType === 'fact'
-                      ? 'info'
-                      : ev.claimType === 'verified_result'
-                      ? 'success'
-                      : 'warning'
-                  }
-                >
-                  {ev.claimType.replace('_', ' ')}
-                </StatusBadge>
-              </div>
-            ))}
-          </div>
-        </SurfaceCard>
       </div>
 
-      {(incident.proposedFix || incident.testResult || incident.verification.verified) && (
-        <div className="kr-grid-2">
+      {/* Horizontal Lifecycle Stepper */}
+      <SurfaceCard>
+        <div className="kr-stepper" aria-label="Incident recovery lifecycle">
+          {LIFECYCLE_STEPS.map((step, idx) => {
+            const isDone = incident.state === 'recovered' ? true : currentStepIndex > idx;
+            const isActive = currentStepIndex === idx && incident.state !== 'recovered';
+            return (
+              <span
+                key={step.state}
+                className={`kr-step-pill ${
+                  isDone ? 'kr-step-pill-done' : isActive ? 'kr-step-pill-active' : ''
+                }`.trim()}
+              >
+                {isDone ? (
+                  <MaterialIcon name="check_circle" size={14} />
+                ) : (
+                  <span className="kr-mono" style={{ fontSize: '0.7rem' }}>
+                    {idx + 1}
+                  </span>
+                )}
+                <span>{step.label}</span>
+              </span>
+            );
+          })}
+        </div>
+      </SurfaceCard>
+
+      {/* Main 2:1 Grid */}
+      <div className="kr-split-3-2">
+        {/* Left 2 Columns: Evidence, Suspected Cause, Proposed Fix, Transitions */}
+        <div style={{ display: 'grid', gap: 20 }}>
+          <SurfaceCard
+            title="Failed Deployment Evidence"
+            subtitle={
+              failedDeployment
+                ? `Deployment ${failedDeployment.id} (${failedDeployment.errorCode ?? 'ERROR'})`
+                : 'Build log excerpts and correlated commit diffs'
+            }
+            action={
+              failedDeployment && (
+                <StatusBadge tone="neutral" className="kr-mono">
+                  {failedDeployment.id} logs
+                </StatusBadge>
+              )
+            }
+          >
+            <div style={{ display: 'grid', gap: 14 }}>
+              <LogViewer lines={incident.logExcerpts} />
+
+              {incident.changedFiles.length > 0 && (
+                <div style={{ display: 'grid', gap: 10 }}>
+                  <div className="kr-caption" style={{ fontWeight: 600 }}>
+                    Correlated Commit & Changed Files (
+                    {correlatedCommit
+                      ? `${correlatedCommit.shortSha} — ${correlatedCommit.message}`
+                      : incident.correlatedCommitSha.slice(0, 7)}
+                    )
+                  </div>
+                  {incident.changedFiles.map((file) => (
+                    <div key={file.path} style={{ display: 'grid', gap: 6 }}>
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 8,
+                        }}
+                      >
+                        <span className="kr-mono" style={{ fontWeight: 600 }}>
+                          {file.path}
+                        </span>
+                        <span className="kr-caption kr-mono">
+                          +{file.additions} / -{file.deletions}
+                        </span>
+                      </div>
+                      {file.patchPreview && <CodeDiffPreview diff={file.patchPreview} />}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </SurfaceCard>
+
+          <SurfaceCard
+            title="Suspected Cause & Evidence Provenance"
+            subtitle="Hypotheses are explicitly separated from verified facts"
+            action={<StatusBadge tone="warning">Hypothesis</StatusBadge>}
+          >
+            <div style={{ display: 'grid', gap: 12 }}>
+              <div
+                style={{
+                  padding: '12px 14px',
+                  borderRadius: 'var(--kr-radius-md)',
+                  background: 'var(--kr-warning-bg)',
+                  border: '1px solid var(--kr-warning-border)',
+                  color: 'var(--kr-warning-fg)',
+                }}
+              >
+                <div style={{ fontWeight: 600, fontSize: '0.84rem' }}>
+                  {incident.suspectedCause.statement}
+                </div>
+                <div style={{ fontSize: '0.78rem', marginTop: 4 }}>
+                  {incident.suspectedCause.confidenceNote}
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gap: 8 }}>
+                {incident.evidenceItems.map((ev) => (
+                  <div key={ev.id} className="kr-row-item">
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: 600, fontSize: '0.84rem' }}>{ev.label}</div>
+                      <div className="kr-caption">{ev.summary}</div>
+                      <div className="kr-caption kr-mono">Source: {ev.source}</div>
+                    </div>
+                    <StatusBadge
+                      tone={
+                        ev.claimType === 'fact'
+                          ? 'info'
+                          : ev.claimType === 'verified_result'
+                          ? 'success'
+                          : 'warning'
+                      }
+                    >
+                      {ev.claimType.replace('_', ' ')}
+                    </StatusBadge>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </SurfaceCard>
+
           {incident.proposedFix && (
             <SurfaceCard
               title={incident.proposedFix.title}
               subtitle={`${incident.proposedFix.rationale} · SHA-256: ${incident.proposedFix.diffHash.slice(0, 12)}`}
               action={
-                <StatusBadge tone={incident.proposedFix.approvedByHuman ? 'success' : 'info'}>
-                  {incident.proposedFix.approvedByHuman
-                    ? 'Approved by Human'
-                    : 'Awaiting Approval'}
+                <StatusBadge tone={incident.proposedFix.approvedByHuman ? 'success' : 'warning'}>
+                  {incident.proposedFix.approvedByHuman ? 'Approved by Human' : 'Awaiting Approval'}
                 </StatusBadge>
               }
             >
@@ -468,100 +300,26 @@ export function IncidentRecoveryScreen({
             </SurfaceCard>
           )}
 
-          <div style={{ display: 'grid', gap: 12, alignContent: 'start' }}>
-            {incident.testResult && (
-              <SurfaceCard
-                title="Test Execution Result"
-                action={
-                  <StatusBadge tone={incident.testResult.status === 'passed' ? 'success' : 'error'}>
-                    {incident.testResult.passed} passed / {incident.testResult.failed} failed
-                  </StatusBadge>
-                }
-              >
-                <div className="kr-mono" style={{ fontSize: '0.8rem' }}>
-                  $ {incident.testResult.command} (exit {incident.testResult.exitCode})
-                </div>
-                <div className="kr-caption" style={{ marginTop: 6 }}>
-                  {incident.testResult.outputSummary}
-                </div>
-              </SurfaceCard>
-            )}
-
+          {incident.testResult && (
             <SurfaceCard
-              title="Recovery Verification"
+              title="Test Execution Result"
               action={
-                <StatusBadge tone={incident.verification.verified ? 'success' : 'neutral'}>
-                  {incident.verification.verified ? 'Verified Result' : 'Pending Verification'}
+                <StatusBadge tone={incident.testResult.status === 'passed' ? 'success' : 'error'}>
+                  {incident.testResult.passed} passed / {incident.testResult.failed} failed
                 </StatusBadge>
               }
             >
-              <div style={{ display: 'grid', gap: 8 }}>
-                <div style={{ fontSize: '0.85rem' }}>{incident.verification.summary}</div>
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  <StatusBadge tone={incident.verification.buildRecovered ? 'success' : 'neutral'}>
-                    Build: {incident.verification.buildRecovered ? 'Recovered' : 'Pending'}
-                  </StatusBadge>
-                  <StatusBadge tone={incident.verification.deploymentReady ? 'success' : 'neutral'}>
-                    Deployment: {incident.verification.deploymentReady ? 'Ready' : 'Pending'}
-                  </StatusBadge>
-                  <StatusBadge
-                    tone={incident.verification.productionPromotionVerified ? 'success' : 'neutral'}
-                  >
-                    Promotion:{' '}
-                    {incident.verification.productionPromotionVerified ? 'Verified' : 'Pending'}
-                  </StatusBadge>
-                  <StatusBadge
-                    tone={incident.verification.applicationHealthVerified ? 'success' : 'neutral'}
-                  >
-                    App Health:{' '}
-                    {incident.verification.applicationHealthVerified ? 'Verified' : 'Not Checked'}
-                  </StatusBadge>
-                </div>
+              <div className="kr-mono" style={{ fontSize: '0.8rem' }}>
+                $ {incident.testResult.command} (exit {incident.testResult.exitCode})
+              </div>
+              <div className="kr-caption" style={{ marginTop: 6 }}>
+                {incident.testResult.outputSummary}
               </div>
             </SurfaceCard>
-          </div>
-        </div>
-      )}
+          )}
 
-      <div className="kr-grid-2">
-        <SurfaceCard
-          title="Correlated Commit & Changed Files"
-          subtitle={
-            correlatedCommit
-              ? `${correlatedCommit.shortSha} — ${correlatedCommit.message}`
-              : incident.correlatedCommitSha
-          }
-        >
-          <div style={{ display: 'grid', gap: 10 }}>
-            {incident.changedFiles.map((file) => (
-              <div key={file.path} style={{ display: 'grid', gap: 6 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <FileCode2 size={14} aria-hidden="true" />
-                  <span className="kr-mono" style={{ fontWeight: 600 }}>
-                    {file.path}
-                  </span>
-                  <span className="kr-caption kr-mono">
-                    +{file.additions}/-{file.deletions}
-                  </span>
-                </div>
-                {file.patchPreview && <CodeDiffPreview diff={file.patchPreview} />}
-              </div>
-            ))}
-          </div>
-        </SurfaceCard>
-
-        <SurfaceCard
-          title="Build Log Excerpts & Transition History"
-          subtitle={
-            failedDeployment
-              ? `Failed deployment ${failedDeployment.id} (${failedDeployment.errorCode ?? 'ERROR'})`
-              : undefined
-          }
-        >
-          <div style={{ display: 'grid', gap: 12 }}>
-            <LogViewer lines={incident.logExcerpts} />
-            <div style={{ display: 'grid', gap: 6 }}>
-              <div className="kr-h3">State Transition Log</div>
+          <SurfaceCard title="State Transition Log" subtitle={`${incident.transitions.length} recorded`}>
+            <div style={{ display: 'grid', gap: 8 }}>
               {incident.transitions.map((tr) => (
                 <div key={tr.id} className="kr-row-item">
                   <div>
@@ -570,14 +328,297 @@ export function IncidentRecoveryScreen({
                     </div>
                     <div className="kr-caption">{tr.note}</div>
                   </div>
-                  <span className="kr-caption kr-mono">
+                  <span className="kr-caption kr-mono" style={{ whiteSpace: 'nowrap' }}>
                     {new Date(tr.timestamp).toLocaleTimeString()}
                   </span>
                 </div>
               ))}
             </div>
-          </div>
-        </SurfaceCard>
+          </SurfaceCard>
+        </div>
+
+        {/* Right 1 Column: Recovery Actions + Recovery Verification */}
+        <div style={{ display: 'grid', gap: 20 }}>
+          <SurfaceCard
+            title="Recovery Actions"
+            subtitle={
+              isTerminal
+                ? `Terminal state: ${INCIDENT_STATE_LABELS[incident.state]}`
+                : 'Human-gated workflow step'
+            }
+            action={<span className="kr-caption">Execute step</span>}
+          >
+            <div style={{ display: 'grid', gap: 10 }}>
+              <div className="kr-caption">
+                {incident.provenance === 'demo'
+                  ? 'Isolated deterministic simulation. Every action advances the recovery state machine.'
+                  : 'Actions are gated by explicit human approval. Commit and push are performed manually in Kiro or terminal.'}
+              </div>
+
+              {!isTerminal && incident.provenance === 'demo' && (
+                <>
+                  {incident.state === 'ready_for_investigation' && (
+                    <Button
+                      variant="primary"
+                      onClick={() =>
+                        onTransition(
+                          incident.id,
+                          'investigating',
+                          'Started Demo Kiro Agent investigation with assembled evidence package.'
+                        )
+                      }
+                    >
+                      <MaterialIcon name="auto_awesome" size={16} />
+                      Start Demo Kiro Investigation
+                    </Button>
+                  )}
+
+                  {incident.state === 'investigating' && (
+                    <Button
+                      variant="primary"
+                      onClick={() =>
+                        onTransition(
+                          incident.id,
+                          'fix_proposed',
+                          'Demo Kiro Agent proposed a fix for src/config/env.ts and route.ts.'
+                        )
+                      }
+                    >
+                      <MaterialIcon name="auto_awesome" size={16} />
+                      Generate Proposed Fix (Demo)
+                    </Button>
+                  )}
+
+                  {incident.state === 'fix_proposed' && (
+                    <Button
+                      variant="primary"
+                      onClick={() =>
+                        onTransition(
+                          incident.id,
+                          'awaiting_approval',
+                          'Submitted proposed fix for explicit human review.'
+                        )
+                      }
+                    >
+                      Submit for Human Approval
+                    </Button>
+                  )}
+
+                  {incident.state === 'awaiting_approval' && (
+                    <>
+                      {!incident.proposedFix?.approvedByHuman ? (
+                        <Button variant="primary" onClick={() => onApproveFix(incident.id)}>
+                          <MaterialIcon name="verified_user" size={16} />
+                          Approve Proposed Fix (Human Gate)
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="primary"
+                          onClick={() =>
+                            onTransition(
+                              incident.id,
+                              'testing',
+                              'Executed unit tests after explicit developer approval.'
+                            )
+                          }
+                        >
+                          <MaterialIcon name="science" size={16} />
+                          Run Verification Tests
+                        </Button>
+                      )}
+                    </>
+                  )}
+
+                  {incident.state === 'testing' && (
+                    <Button
+                      variant="primary"
+                      onClick={() =>
+                        onTransition(
+                          incident.id,
+                          'awaiting_deployment',
+                          'Approved change committed & pushed (Simulated); monitoring subsequent Vercel deployment.'
+                        )
+                      }
+                    >
+                      <MaterialIcon name="play_arrow" size={16} />
+                      Commit, Push & Monitor Deployment (Demo)
+                    </Button>
+                  )}
+
+                  {incident.state === 'awaiting_deployment' && (
+                    <Button
+                      variant="primary"
+                      onClick={() =>
+                        onTransition(
+                          incident.id,
+                          'verifying',
+                          'Subsequent production deployment dpl_01J_PROD_RECOVERED reported READY; verifying.'
+                        )
+                      }
+                    >
+                      Check Subsequent Deployment Status (Demo)
+                    </Button>
+                  )}
+
+                  {incident.state === 'verifying' && (
+                    <Button
+                      variant="primary"
+                      onClick={() =>
+                        onTransition(
+                          incident.id,
+                          'recovered',
+                          'Verified production deployment dpl_01J_PROD_RECOVERED is READY (Demo Mode).'
+                        )
+                      }
+                    >
+                      <MaterialIcon name="check_circle" size={16} />
+                      Confirm Verified Recovery
+                    </Button>
+                  )}
+                </>
+              )}
+
+              {!isTerminal && incident.provenance === 'live' && (
+                <>
+                  {(incident.state === 'ready_for_investigation' ||
+                    incident.state === 'investigating' ||
+                    incident.state === 'fix_proposed') &&
+                    onRecordWorkingTreeFix && (
+                      <Button variant="primary" onClick={() => onRecordWorkingTreeFix(incident.id)}>
+                        <MaterialIcon name="difference" size={16} />
+                        Record Working-Tree Fix (git diff HEAD)
+                      </Button>
+                    )}
+
+                  {incident.state === 'awaiting_approval' && (
+                    <>
+                      {!incident.proposedFix?.approvedByHuman ? (
+                        <Button variant="primary" onClick={() => onApproveFix(incident.id)}>
+                          <MaterialIcon name="verified_user" size={16} />
+                          Approve Recorded Fix (SHA-256)
+                        </Button>
+                      ) : (
+                        onRunAuthorizedTest && (
+                          <Button
+                            variant="primary"
+                            onClick={() => onRunAuthorizedTest(incident.id, 'test')}
+                          >
+                            <MaterialIcon name="science" size={16} />
+                            Run Authorized `npm run test`
+                          </Button>
+                        )
+                      )}
+                    </>
+                  )}
+
+                  {incident.state === 'testing' &&
+                    incident.testResult?.status === 'passed' &&
+                    onRecordRecoveryCommit && (
+                      <Button variant="primary" onClick={() => onRecordRecoveryCommit(incident.id)}>
+                        <MaterialIcon name="commit" size={16} />
+                        Record Pushed HEAD Commit SHA
+                      </Button>
+                    )}
+
+                  {incident.state === 'awaiting_deployment' && onVerifyLiveRecovery && (
+                    <Button variant="primary" onClick={() => onVerifyLiveRecovery(incident.id)}>
+                      <MaterialIcon name="check_circle" size={16} />
+                      Verify Live Vercel Deployment
+                    </Button>
+                  )}
+                </>
+              )}
+
+              {incident.state === 'recovered' && (
+                <StatusBadge tone="success">
+                  Recovery Verified against deployment {incident.recoveryDeploymentId}
+                </StatusBadge>
+              )}
+
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', paddingTop: 4 }}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => onExportContext(incident.id, 'markdown')}
+                >
+                  <MaterialIcon name="content_copy" size={14} />
+                  Copy Markdown
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => onExportContext(incident.id, 'json')}
+                >
+                  Export JSON
+                </Button>
+              </div>
+
+              {!isTerminal && (
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={() =>
+                    onTransition(incident.id, 'unresolved', 'Marked unresolved by developer.')
+                  }
+                >
+                  Mark Unresolved
+                </Button>
+              )}
+            </div>
+          </SurfaceCard>
+
+          <SurfaceCard
+            title="Recovery Verification"
+            action={
+              <span className="kr-caption kr-mono">{verificationCount} / 4</span>
+            }
+          >
+            <div style={{ display: 'grid', gap: 10 }}>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--kr-text-secondary)' }}>
+                {incident.verification.summary}
+              </div>
+
+              <div style={{ display: 'grid', gap: 8 }}>
+                <div className="kr-row-item">
+                  <span style={{ fontSize: '0.8125rem' }}>Build recovered</span>
+                  <StatusBadge tone={incident.verification.buildRecovered ? 'success' : 'neutral'}>
+                    {incident.verification.buildRecovered ? 'Recovered' : 'Pending'}
+                  </StatusBadge>
+                </div>
+                <div className="kr-row-item">
+                  <span style={{ fontSize: '0.8125rem' }}>Deployment ready</span>
+                  <StatusBadge
+                    tone={
+                      incident.verification.deploymentReady
+                        ? 'success'
+                        : incident.state === 'recovered'
+                        ? 'neutral'
+                        : 'error'
+                    }
+                  >
+                    {incident.verification.deploymentReady ? 'Ready' : 'Pending'}
+                  </StatusBadge>
+                </div>
+                <div className="kr-row-item">
+                  <span style={{ fontSize: '0.8125rem' }}>Production promotion verified</span>
+                  <StatusBadge
+                    tone={incident.verification.productionPromotionVerified ? 'success' : 'neutral'}
+                  >
+                    {incident.verification.productionPromotionVerified ? 'Verified' : 'Pending'}
+                  </StatusBadge>
+                </div>
+                <div className="kr-row-item">
+                  <span style={{ fontSize: '0.8125rem' }}>Application health checked</span>
+                  <StatusBadge
+                    tone={incident.verification.applicationHealthVerified ? 'success' : 'neutral'}
+                  >
+                    {incident.verification.applicationHealthVerified ? 'Verified' : 'Pending'}
+                  </StatusBadge>
+                </div>
+              </div>
+            </div>
+          </SurfaceCard>
+        </div>
       </div>
     </div>
   );

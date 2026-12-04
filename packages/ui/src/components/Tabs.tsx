@@ -13,6 +13,7 @@ export interface TabsProps<T extends string = string> {
   onChange: (value: T) => void;
   layoutGroupId: string;
   ariaLabel: string;
+  variant?: 'pill' | 'underline';
 }
 
 export function Tabs<T extends string = string>({
@@ -21,9 +22,16 @@ export function Tabs<T extends string = string>({
   onChange,
   layoutGroupId,
   ariaLabel,
+  variant = 'pill',
 }: TabsProps<T>) {
+  const isUnderline = variant === 'underline';
+
   return (
-    <div role="tablist" aria-label={ariaLabel} className="kr-tabs">
+    <div
+      role="tablist"
+      aria-label={ariaLabel}
+      className={isUnderline ? 'kr-tabs-underline' : 'kr-tabs'}
+    >
       {items.map((item) => {
         const selected = item.id === value;
         return (
@@ -32,22 +40,40 @@ export function Tabs<T extends string = string>({
             type="button"
             role="tab"
             aria-selected={selected}
-            className="kr-tab"
+            className={isUnderline ? 'kr-tab-underline' : 'kr-tab'}
             onClick={() => onChange(item.id)}
           >
-            {selected && (
-              <motion.span
-                layoutId={layoutGroupId}
-                className="kr-tab-indicator"
-                transition={{ type: 'spring', bounce: 0, duration: 0.26 }}
-              />
+            {isUnderline ? (
+              <>
+                <span>{item.label}</span>
+                {typeof item.count === 'number' && (
+                  <span className="kr-tab-count kr-mono">{item.count}</span>
+                )}
+                {selected && (
+                  <motion.span
+                    layoutId={layoutGroupId}
+                    className="kr-tab-underline-bar"
+                    transition={{ type: 'spring', bounce: 0, duration: 0.24 }}
+                  />
+                )}
+              </>
+            ) : (
+              <>
+                {selected && (
+                  <motion.span
+                    layoutId={layoutGroupId}
+                    className="kr-tab-indicator"
+                    transition={{ type: 'spring', bounce: 0, duration: 0.24 }}
+                  />
+                )}
+                <span className="kr-tab-label">
+                  <span>{item.label}</span>
+                  {typeof item.count === 'number' && (
+                    <span className="kr-caption kr-mono">{item.count}</span>
+                  )}
+                </span>
+              </>
             )}
-            <span className="kr-tab-label">
-              <span>{item.label}</span>
-              {typeof item.count === 'number' && (
-                <span className="kr-caption kr-mono">{item.count}</span>
-              )}
-            </span>
           </button>
         );
       })}

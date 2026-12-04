@@ -1,16 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  Activity,
-  Clock,
-  GitBranch,
-  HelpCircle,
-  Moon,
-  Plug,
-  Rocket,
-  Settings,
-  ShieldAlert,
-  Sun,
-} from 'lucide-react';
 import { MotionConfig } from 'motion/react';
 import type {
   HostThemeKind,
@@ -23,6 +11,7 @@ import {
   Button,
   KiroRelayLogo,
   LoadingState,
+  MaterialIcon,
   StatusBadge,
   ToastBanner,
 } from '@kirorelay/ui';
@@ -39,18 +28,21 @@ import { TimelineScreen } from './screens/TimelineScreen.js';
 import { ConnectionsScreen } from './screens/ConnectionsScreen.js';
 import { SettingsScreen } from './screens/SettingsScreen.js';
 
-const NAV_ITEMS: Array<{
+interface NavItem {
   id: ScreenId;
   label: string;
-  icon: React.ComponentType<{ size?: number; 'aria-hidden'?: boolean }>;
-}> = [
-  { id: 'pulse', label: 'Project Pulse', icon: Activity },
-  { id: 'incidents', label: 'Incident Recovery', icon: ShieldAlert },
-  { id: 'github', label: 'GitHub Hub', icon: GitBranch },
-  { id: 'deployments', label: 'Deployments', icon: Rocket },
-  { id: 'timeline', label: 'Activity Timeline', icon: Clock },
-  { id: 'connections', label: 'MCP Connections', icon: Plug },
-  { id: 'settings', label: 'Settings', icon: Settings },
+  icon: string;
+  group: 'primary' | 'secondary' | 'bottom';
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { id: 'pulse', label: 'Project Pulse', icon: 'sensors', group: 'primary' },
+  { id: 'incidents', label: 'Incident Recovery', icon: 'troubleshoot', group: 'primary' },
+  { id: 'github', label: 'GitHub Hub', icon: 'code', group: 'primary' },
+  { id: 'deployments', label: 'Deployments', icon: 'rocket_launch', group: 'primary' },
+  { id: 'timeline', label: 'Activity Timeline', icon: 'timeline', group: 'secondary' },
+  { id: 'connections', label: 'MCP Connections', icon: 'hub', group: 'secondary' },
+  { id: 'settings', label: 'Settings', icon: 'settings', group: 'bottom' },
 ];
 
 export function App() {
@@ -122,7 +114,20 @@ export function App() {
   const activeIncidentCount =
     snapshot?.incidents.filter((i) => i.state !== 'recovered' && i.state !== 'cancelled').length ?? 0;
 
+  const connectedCount =
+    snapshot?.connections.filter((c) => c.status === 'connected').length ?? 0;
+
   const isLiveMode = snapshot?.provenance === 'live';
+
+  const activeNav =
+    NAV_ITEMS.find((item) => item.id === activeScreen) ?? {
+      id: 'pulse' as ScreenId,
+      label: 'Project Pulse',
+      icon: 'sensors',
+      group: 'primary' as const,
+    };
+  const activeIncident =
+    snapshot?.incidents.find((i) => i.id === selectedIncidentId) ?? snapshot?.incidents[0] ?? null;
 
   const savePreferences = (patch: Partial<UserPreferences>) => {
     setPreferences((prev) => ({ ...prev, ...patch }));
@@ -141,87 +146,160 @@ export function App() {
     });
   };
 
+  const renderRailButton = (item: NavItem) => {
+    const active = activeScreen === item.id;
+    return (
+      <button
+        key={item.id}
+        type="button"
+        className="kr-rail-btn"
+        aria-label={item.label}
+        title={item.label}
+        aria-current={active ? 'page' : undefined}
+        onClick={() => setActiveScreen(item.id)}
+      >
+        <MaterialIcon name={item.icon} size={20} filled={active} />
+        {item.id === 'incidents' && activeIncidentCount > 0 && (
+          <span className="kr-rail-badge kr-rail-badge-danger" aria-hidden="true">
+            {activeIncidentCount}
+          </span>
+        )}
+        {item.id === 'connections' && connectedCount > 0 && (
+          <span className="kr-rail-badge kr-rail-badge-neutral" aria-hidden="true">
+            {connectedCount}
+          </span>
+        )}
+      </button>
+    );
+  };
+
   return (
     <MotionConfig reducedMotion={preferences.reducedMotion ? 'always' : 'user'}>
       <div className="kr-shell" data-theme={resolvedTheme}>
-        <header className="kr-topbar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-            <KiroRelayLogo size={22} />
-            <span style={{ fontWeight: 650, letterSpacing: '-0.02em', fontSize: '0.98rem' }}>
-              KiroRelay
-            </span>
-            <StatusBadge tone={isLiveMode ? 'success' : 'demo'}>
-              {isLiveMode ? 'Live Mode' : 'Demo Mode'}
-            </StatusBadge>
-            {snapshot && (
-              <span className="kr-caption kr-mono kr-hide-narrow">
-                {snapshot.repository.fullName} ({snapshot.localStatus.branch})
+        <aside className="kr-rail" aria-label="Primary navigation">
+          <button
+            type="button"
+            className="kr-rail-brand"
+            aria-label="KiroRelay Home"
+            title="KiroRelay — Project Pulse"
+            onClick={() => setActiveScreen('pulse')}
+          >
+            <KiroRelayLogo size={36} />
+          </button>
+
+          <div className="kr-rail-group">
+            {NAV_ITEMS.filter((i) => i.group === 'primary').map(renderRailButton)}
+          </div>
+
+          <div className="kr-rail-divider" role="separator" />
+
+          <div className="kr-rail-group">
+            {NAV_ITEMS.filter((i) => i.group === 'secondary').map(renderRailButton)}
+          </div>
+
+          <div className="kr-rail-spacer" />
+
+          <div className="kr-rail-group">
+            {NAV_ITEMS.filter((i) => i.group === 'bottom').map(renderRailButton)}
+          </div>
+        </aside>
+
+        <div className="kr-workspace">
+          <header className="kr-topbar">
+            <div className="kr-topbar-left">
+              <div className="kr-breadcrumb">
+                <span className="kr-breadcrumb-root">KiroRelay</span>
+                <span className="kr-breadcrumb-sep" aria-hidden="true">/</span>
+                {activeScreen === 'incidents' && activeIncident ? (
+                  <>
+                    <StatusBadge tone="error" className="kr-mono">
+                      {activeIncident.id}
+                    </StatusBadge>
+                    {snapshot && (
+                      <span className="kr-breadcrumb-page kr-mono kr-hide-narrow">
+                        {snapshot.repository.fullName} · {snapshot.localStatus.branch} ·{' '}
+                        {isLiveMode ? 'Live' : 'Demo'}
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span className="kr-breadcrumb-page">{activeNav.label}</span>
+                )}
+              </div>
+
+              <nav className="kr-topbar-links" aria-label="Workspace sections">
+                {NAV_ITEMS.map((item) => (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    className={`kr-topbar-link ${
+                      activeScreen === item.id ? 'kr-topbar-link-active' : ''
+                    }`.trim()}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setActiveScreen(item.id);
+                    }}
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </nav>
+            </div>
+
+            <div className="kr-topbar-actions">
+              <span
+                className={`kr-status-pill ${
+                  isLiveMode ? 'kr-status-pill-live' : 'kr-status-pill-demo'
+                }`}
+              >
+                <span className="kr-status-dot" aria-hidden="true" />
+                <span>{isLiveMode ? 'Live · Kiro IDE' : 'Demo Mode'}</span>
               </span>
-            )}
-          </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleThemeQuick}
-              aria-label={`Switch to ${resolvedTheme === 'light' ? 'dark' : 'light'} theme`}
-              title={`Theme: ${resolvedTheme === 'light' ? 'Arctic Blue' : 'Midnight Blue'}`}
-            >
-              {resolvedTheme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setOnboardingOpen(true)}
-              aria-label="Open onboarding guide"
-              title="About KiroRelay & Demo"
-            >
-              <HelpCircle size={16} />
-            </Button>
-          </div>
-        </header>
+              <Button
+                variant="secondary"
+                size="icon"
+                onClick={toggleThemeQuick}
+                aria-label={`Switch to ${resolvedTheme === 'light' ? 'dark' : 'light'} theme`}
+                title={`Theme: ${resolvedTheme === 'light' ? 'KiroRelay Slate Light' : 'KiroRelay Slate Dark'}`}
+              >
+                <MaterialIcon name={resolvedTheme === 'light' ? 'dark_mode' : 'light_mode'} size={18} />
+              </Button>
 
-        <nav className="kr-compact-nav" aria-label="Primary navigation">
-          {NAV_ITEMS.map((item) => {
-            const active = activeScreen === item.id;
-            return (
+              <Button
+                variant="secondary"
+                size="icon"
+                onClick={() => transport.send({ type: 'workspace:refresh' })}
+                aria-label="Refresh workspace"
+                title="Refresh workspace"
+              >
+                <MaterialIcon name="refresh" size={18} />
+              </Button>
+
+              <Button
+                variant="secondary"
+                size="icon"
+                onClick={() => setOnboardingOpen(true)}
+                aria-label="Open onboarding guide"
+                title="About KiroRelay & Demo"
+              >
+                <MaterialIcon name="help" size={18} />
+              </Button>
+            </div>
+          </header>
+
+          <nav className="kr-compact-nav" aria-label="Compact navigation">
+            {NAV_ITEMS.map((item) => (
               <Button
                 key={item.id}
-                variant={active ? 'primary' : 'secondary'}
+                variant={activeScreen === item.id ? 'primary' : 'secondary'}
                 size="sm"
                 onClick={() => setActiveScreen(item.id)}
               >
                 {item.label}
               </Button>
-            );
-          })}
-        </nav>
-
-        <div className="kr-body-layout">
-          <aside className="kr-sidebar" aria-label="Primary navigation">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = activeScreen === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className="kr-nav-item"
-                  aria-current={active ? 'page' : undefined}
-                  onClick={() => setActiveScreen(item.id)}
-                >
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Icon size={16} aria-hidden />
-                    <span>{item.label}</span>
-                  </span>
-                  {item.id === 'incidents' && activeIncidentCount > 0 && (
-                    <StatusBadge tone="error">{activeIncidentCount}</StatusBadge>
-                  )}
-                </button>
-              );
-            })}
-          </aside>
+            ))}
+          </nav>
 
           <main className="kr-main">
             {toast && (

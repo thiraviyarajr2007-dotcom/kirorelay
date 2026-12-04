@@ -1,7 +1,6 @@
 import React from 'react';
-import { Lock, PlugZap, Shield } from 'lucide-react';
 import type { WorkspaceSnapshot } from '@kirorelay/contracts';
-import { Button, PermissionState, StatusBadge, SurfaceCard } from '@kirorelay/ui';
+import { Button, MaterialIcon, PermissionState, StatusBadge, SurfaceCard } from '@kirorelay/ui';
 
 export interface ConnectionsScreenProps {
   snapshot: WorkspaceSnapshot;
@@ -19,15 +18,21 @@ export function ConnectionsScreen({
   onTestConnection,
 }: ConnectionsScreenProps) {
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
-      <SurfaceCard
-        subtle
-        title="MCP & Provider Connections"
-        subtitle="Least-privilege provider interfaces. KiroRelay never automatically edits your global Kiro configuration."
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <Shield size={16} style={{ color: 'var(--kr-accent)' }} aria-hidden="true" />
-          <span className="kr-caption" style={{ fontSize: '0.84rem' }}>
+    <div style={{ display: 'grid', gap: 20 }}>
+      <div className="kr-page-header">
+        <div>
+          <h1 className="kr-h1">MCP & Provider Connections</h1>
+          <div className="kr-caption" style={{ marginTop: 4 }}>
+            Least-privilege provider interfaces. KiroRelay never modifies global Kiro settings
+            without explicit consent.
+          </div>
+        </div>
+      </div>
+
+      <SurfaceCard subtle>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <MaterialIcon name="verified_user" size={18} />
+          <span style={{ fontSize: '0.84rem', color: 'var(--kr-text-secondary)' }}>
             {transportMode === 'vscode'
               ? 'Credentials are stored exclusively in IDE SecretStorage via native password prompts — never in browser localStorage.'
               : 'Standalone browser preview runs in Demo Mode. Live private repository monitoring requires the installed Kiro/VS Code extension.'}
@@ -38,6 +43,7 @@ export function ConnectionsScreen({
       <div className="kr-grid-2">
         {snapshot.connections.map((conn) => {
           const isConfigurableProvider = conn.provider === 'github' || conn.provider === 'vercel';
+          const hasError = conn.status === 'disconnected' || conn.status === 'error';
           return (
             <SurfaceCard
               key={conn.id}
@@ -47,6 +53,7 @@ export function ConnectionsScreen({
                   ? `Last synced ${new Date(conn.lastSyncedAt).toLocaleTimeString()}`
                   : 'Not yet synchronized'
               }
+              className={hasError ? 'kr-card-error-border' : ''}
               action={
                 <StatusBadge
                   tone={
@@ -67,7 +74,7 @@ export function ConnectionsScreen({
                 </StatusBadge>
               }
             >
-              <div style={{ display: 'grid', gap: 12 }}>
+              <div style={{ display: 'grid', gap: 14 }}>
                 {isConfigurableProvider && (
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     <Button
@@ -101,13 +108,13 @@ export function ConnectionsScreen({
                 )}
 
                 <div>
-                  <div className="kr-caption" style={{ marginBottom: 4 }}>
+                  <div className="kr-caption" style={{ marginBottom: 6 }}>
                     Permission Scopes ({conn.readOnlyDefault ? 'Read-only default' : 'Read/Write'})
                   </div>
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     {conn.permissionScope.map((scope) => (
                       <StatusBadge key={scope} tone="neutral">
-                        <Lock size={10} />
+                        <MaterialIcon name="lock" size={12} />
                         <span className="kr-mono">{scope}</span>
                       </StatusBadge>
                     ))}
@@ -115,22 +122,32 @@ export function ConnectionsScreen({
                 </div>
 
                 <div>
-                  <div className="kr-caption" style={{ marginBottom: 4 }}>
-                    Available Tools
+                  <div className="kr-caption" style={{ marginBottom: 6 }}>
+                    Available Tools ({conn.tools.length})
                   </div>
-                  <div style={{ display: 'grid', gap: 6 }}>
+                  <div className="kr-grid-2" style={{ gap: 8 }}>
                     {conn.tools.map((tool) => (
-                      <div key={tool.name} className="kr-row-item">
-                        <div>
-                          <div className="kr-mono" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
-                            <PlugZap size={12} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+                      <div
+                        key={tool.name}
+                        className="kr-card-subtle"
+                        style={{ padding: '10px 12px', display: 'grid', gap: 6 }}
+                      >
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 6,
+                          }}
+                        >
+                          <span className="kr-mono" style={{ fontSize: '0.76rem', fontWeight: 600 }}>
                             {tool.name}
-                          </div>
-                          <div className="kr-caption">{tool.description}</div>
+                          </span>
+                          <StatusBadge tone={tool.access === 'read' ? 'info' : 'warning'}>
+                            {tool.access === 'read' ? 'Read-only' : 'Approval'}
+                          </StatusBadge>
                         </div>
-                        <StatusBadge tone={tool.access === 'read' ? 'info' : 'warning'}>
-                          {tool.access === 'read' ? 'Read-only' : 'Approval required'}
-                        </StatusBadge>
+                        <div className="kr-caption">{tool.description}</div>
                       </div>
                     ))}
                   </div>

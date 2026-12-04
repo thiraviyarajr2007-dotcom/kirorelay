@@ -1,4 +1,5 @@
 export * from './components/KiroRelayLogo.js';
+export * from './components/MaterialIcon.js';
 export * from './components/Button.js';
 export * from './components/StatusBadge.js';
 export * from './components/SurfaceCard.js';
