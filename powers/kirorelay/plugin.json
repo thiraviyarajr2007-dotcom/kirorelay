@@ -1,0 +1,18 @@
+{
+  "name": "kirorelay",
+  "version": "0.1.0",
+  "description": "Production Recovery Engine for Kiro: correlate failed Vercel deployments to GitHub commits, inspect redacted build logs, and verify recovery.",
+  "author": "KiroRelay Contributors",
+  "license": "MIT",
+  "keywords": [
+    "deployment",
+    "vercel",
+    "github",
+    "incident",
+    "recovery",
+    "ci",
+    "kirorelay",
+    "build-failure"
+  ],
+  "mcpServers": "./mcp.json"
+}

@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "kirorelay": {
+      "command": "node",
+      "args": ["./packages/mcp-server/dist/cli.js"],
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}

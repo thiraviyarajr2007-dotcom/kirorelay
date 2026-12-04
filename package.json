@@ -1,0 +1,40 @@
+{
+  "name": "kirorelay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "From code to production. Without leaving Kiro. Workspace-aware developer operations & production recovery engine.",
+  "license": "MIT",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@kirorelay/webview",
+    "build": "npm run build --workspace=@kirorelay/contracts && npm run build --workspace=@kirorelay/core && npm run build --workspace=@kirorelay/demo-data && npm run build --workspace=@kirorelay/provider-adapters && npm run build --workspace=@kirorelay/mcp-server && npm run build --workspace=@kirorelay/ui && npm run build --workspace=@kirorelay/webview && npm run build --workspace=kirorelay",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "package:extension": "npm run package --workspace=kirorelay"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@types/vscode": "^1.96.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "esbuild": "^0.25.2",
+    "fast-check": "^4.11.0",
+    "lucide-react": "^0.511.0",
+    "motion": "^12.10.5",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.3"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}

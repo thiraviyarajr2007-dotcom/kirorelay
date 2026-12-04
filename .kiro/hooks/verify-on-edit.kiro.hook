@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "name": "KiroRelay Pre-Commit Verification",
+  "description": "Run typecheck and unit tests when core contracts or adapters are modified.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "packages/*/src/**/*.ts",
+      "apps/*/src/**/*.{ts,tsx}"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Run `npm run typecheck` and `npm test` to verify no regressions were introduced in KiroRelay."
+  }
+}

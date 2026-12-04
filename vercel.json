@@ -1,0 +1,12 @@
+{
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build --workspace=@kirorelay/contracts && npm run build --workspace=@kirorelay/core && npm run build --workspace=@kirorelay/demo-data && npm run build --workspace=@kirorelay/ui && npm run build --workspace=@kirorelay/webview",
+  "outputDirectory": "apps/webview/dist",
+  "framework": null,
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

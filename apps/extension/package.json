@@ -1,0 +1,92 @@
+{
+  "name": "kirorelay",
+  "displayName": "KiroRelay",
+  "description": "From code to production. Without leaving Kiro. Workspace-aware developer operations & production recovery engine.",
+  "version": "0.1.0",
+  "publisher": "kirorelay",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "kirorelay-container",
+          "title": "KiroRelay",
+          "icon": "media/kirorelay-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "kirorelay-container": [
+        {
+          "type": "webview",
+          "id": "kirorelay.sidebarView",
+          "name": "Project Pulse"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "kirorelay.openOperations",
+        "title": "KiroRelay: Open Operations"
+      },
+      {
+        "command": "kirorelay.showProjectPulse",
+        "title": "KiroRelay: Show Project Pulse"
+      },
+      {
+        "command": "kirorelay.refreshProject",
+        "title": "KiroRelay: Refresh Project"
+      },
+      {
+        "command": "kirorelay.openIncidents",
+        "title": "KiroRelay: Open Incidents"
+      },
+      {
+        "command": "kirorelay.openDeploymentCenter",
+        "title": "KiroRelay: Open Deployment Center"
+      },
+      {
+        "command": "kirorelay.manageConnections",
+        "title": "KiroRelay: Manage Connections"
+      },
+      {
+        "command": "kirorelay.startDemo",
+        "title": "KiroRelay: Start Demo"
+      },
+      {
+        "command": "kirorelay.exportRecoveryContext",
+        "title": "KiroRelay: Export Recovery Context"
+      },
+      {
+        "command": "kirorelay.connectGitHub",
+        "title": "KiroRelay: Connect GitHub (SecretStorage)"
+      },
+      {
+        "command": "kirorelay.connectVercel",
+        "title": "KiroRelay: Connect Vercel (SecretStorage)"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "package": "npx --yes @vscode/vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "@kirorelay/contracts": "*",
+    "@kirorelay/core": "*",
+    "@kirorelay/demo-data": "*",
+    "@kirorelay/provider-adapters": "*"
+  }
+}
